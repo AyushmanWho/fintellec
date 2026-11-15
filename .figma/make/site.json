@@ -1,0 +1,10 @@
+{
+  "description": "Explore how purchases, payments and business commitments affect future finances with interactive scenarios for students, professionals and small business owners.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
