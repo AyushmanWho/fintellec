@@ -4,6 +4,7 @@ import { chapterAtScroll } from "./journey";
 export type JourneyLayout = {
   chapter: number;
   scrollY: number;
+  stops: number[];
   width: number;
   height: number;
   heroTop: number;
@@ -26,6 +27,7 @@ export function useHomepageJourney(root: RefObject<HTMLElement | null>) {
   const layout = useRef<JourneyLayout>({
     chapter: 0,
     scrollY: 0,
+    stops: [],
     width: window.innerWidth,
     height: window.innerHeight,
     heroTop: window.innerHeight * 0.5,
@@ -42,6 +44,7 @@ export function useHomepageJourney(root: RefObject<HTMLElement | null>) {
     const update = () => {
       frame = 0;
       layout.current.scrollY = window.scrollY;
+      layout.current.stops = stops;
       layout.current.chapter = chapterAtScroll(window.scrollY, stops);
       page.dispatchEvent(new CustomEvent("journeychange", { detail: layout.current }));
     };
@@ -58,12 +61,15 @@ export function useHomepageJourney(root: RefObject<HTMLElement | null>) {
       const chapters = Array.from(page.querySelectorAll<HTMLElement>(".story-section"));
       stops = [
         documentTop(hero) + hero.offsetHeight * 0.12,
-        ...chapters.map((section) => Math.min(maxScroll, documentTop(section))),
+        ...chapters.map((section, idx) =>
+          idx === chapters.length - 1 ? maxScroll : Math.min(maxScroll, documentTop(section)),
+        ),
       ];
       // Route entrance transforms must not get baked into permanent scroll coordinates.
       const routeShift = page.getBoundingClientRect().top + window.scrollY - documentTop(page);
       layout.current = {
         ...layout.current,
+        stops,
         width: window.innerWidth,
         height,
         heroTop: rect.top + window.scrollY - routeShift,

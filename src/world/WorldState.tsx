@@ -7,6 +7,108 @@ export type ProjectionRange = 3 | 6 | 12;
 export type BillingFrequency = "monthly" | "annual";
 export type LockInPeriod = 0 | 6 | 12;
 
+export type StudentPreset = {
+  id: string;
+  label: string;
+  tag: string;
+  purchaseName: string;
+  purchaseCost: number;
+  alternativeCost: number;
+  paymentStructure: PaymentStructure;
+  paymentMonths: PaymentMonths;
+};
+
+export type BusinessPreset = {
+  id: string;
+  label: string;
+  tag: string;
+  commitmentName: string;
+  recurringCost: number;
+  billingFrequency: BillingFrequency;
+  contractDuration: number;
+  lockInPeriod: LockInPeriod;
+  terminationPenalty: number;
+};
+
+export const STUDENT_PRESETS: StudentPreset[] = [
+  {
+    id: "laptop",
+    label: "MacBook Air M3",
+    tag: "Hardware",
+    purchaseName: "MacBook Air M3 upgrade",
+    purchaseCost: 68000,
+    alternativeCost: 48000,
+    paymentStructure: "emi",
+    paymentMonths: 6,
+  },
+  {
+    id: "cohort",
+    label: "Design Systems Cohort",
+    tag: "Skill",
+    purchaseName: "UI/UX & Frontend Bootcamp",
+    purchaseCost: 24000,
+    alternativeCost: 15000,
+    paymentStructure: "emi",
+    paymentMonths: 3,
+  },
+  {
+    id: "trip",
+    label: "Himalayan Backpacking",
+    tag: "Travel",
+    purchaseName: "Post-semester mountain trek",
+    purchaseCost: 38000,
+    alternativeCost: 22000,
+    paymentStructure: "upfront",
+    paymentMonths: 3,
+  },
+  {
+    id: "camera",
+    label: "Mirrorless Kit",
+    tag: "Creator",
+    purchaseName: "Sony Mirrorless Camera Kit",
+    purchaseCost: 92000,
+    alternativeCost: 64000,
+    paymentStructure: "lockout",
+    paymentMonths: 6,
+  },
+];
+
+export const BUSINESS_PRESETS: BusinessPreset[] = [
+  {
+    id: "software",
+    label: "Design & Dev Stack",
+    tag: "SaaS",
+    commitmentName: "Creative & CI/CD software stack",
+    recurringCost: 6500,
+    billingFrequency: "monthly",
+    contractDuration: 6,
+    lockInPeriod: 6,
+    terminationPenalty: 8000,
+  },
+  {
+    id: "compute",
+    label: "Dedicated GPU Node",
+    tag: "Infra",
+    commitmentName: "Cloud inference & staging cluster",
+    recurringCost: 16500,
+    billingFrequency: "monthly",
+    contractDuration: 12,
+    lockInPeriod: 6,
+    terminationPenalty: 25000,
+  },
+  {
+    id: "studio",
+    label: "Studio Desk Lease",
+    tag: "Space",
+    commitmentName: "Co-working studio residency",
+    recurringCost: 19500,
+    billingFrequency: "monthly",
+    contractDuration: 12,
+    lockInPeriod: 12,
+    terminationPenalty: 40000,
+  },
+];
+
 type WorldStateValue = {
   decisionPath: "act" | "ahead";
   setDecisionPath: (value: "act" | "ahead") => void;
@@ -48,6 +150,7 @@ type WorldStateValue = {
     travel: number;
     emergency: number;
   };
+  applyStudentPreset: (preset: StudentPreset) => void;
   commitmentName: string;
   setCommitmentName: (value: string) => void;
   recurringCost: number;
@@ -87,13 +190,14 @@ type WorldStateValue = {
     risk: "low" | "moderate" | "high" | "unavailable";
     reserveBreachMonth: number | null;
   };
+  applyBusinessPreset: (preset: BusinessPreset) => void;
 };
 
 const WorldState = createContext<WorldStateValue | null>(null);
 const LIVING_COST_ASSUMPTION = 18000;
 const BUSINESS_RESERVE = 50000;
 
-function purchaseImpact(
+export function purchaseImpact(
   month: number,
   cost: number,
   structure: PaymentStructure,
@@ -109,9 +213,9 @@ function purchaseImpact(
 
 export function FinancialWorldProvider({ children }: { children: ReactNode }) {
   const [decisionPath, setDecisionPath] = useState<"act" | "ahead">("ahead");
-  const [purchaseName, setPurchaseName] = useState("Laptop upgrade");
-  const [purchaseCost, setPurchaseCost] = useState(48000);
-  const [alternativeCost, setAlternativeCost] = useState(36000);
+  const [purchaseName, setPurchaseName] = useState("MacBook Air M3 upgrade");
+  const [purchaseCost, setPurchaseCost] = useState(68000);
+  const [alternativeCost, setAlternativeCost] = useState(48000);
   const [liquidCash, setLiquidCash] = useState(120000);
   const [monthlyIncome, setMonthlyIncome] = useState(26000);
   const [paymentStructure, setPaymentStructure] = useState<PaymentStructure>("emi");
@@ -120,7 +224,7 @@ export function FinancialWorldProvider({ children }: { children: ReactNode }) {
   const [projectionRange, setProjectionRange] = useState<ProjectionRange>(12);
   const [selectedMonth, setSelectedMonth] = useState(6);
 
-  const [commitmentName, setCommitmentName] = useState("Creative software stack");
+  const [commitmentName, setCommitmentName] = useState("Creative & CI/CD software stack");
   const [recurringCost, setRecurringCost] = useState(6500);
   const [billingFrequency, setBillingFrequency] = useState<BillingFrequency>("monthly");
   const [contractDuration, setContractDuration] = useState(6);
@@ -133,6 +237,23 @@ export function FinancialWorldProvider({ children }: { children: ReactNode }) {
   const [hourlyRate, setHourlyRate] = useState(850);
   const [retainerValue, setRetainerValue] = useState(12000);
   const [revenueScenario, setRevenueScenario] = useState<RevenueScenario>("baseline");
+
+  const applyStudentPreset = (preset: StudentPreset) => {
+    setPurchaseName(preset.purchaseName);
+    setPurchaseCost(preset.purchaseCost);
+    setAlternativeCost(preset.alternativeCost);
+    setPaymentStructure(preset.paymentStructure);
+    setPaymentMonths(preset.paymentMonths);
+  };
+
+  const applyBusinessPreset = (preset: BusinessPreset) => {
+    setCommitmentName(preset.commitmentName);
+    setRecurringCost(preset.recurringCost);
+    setBillingFrequency(preset.billingFrequency);
+    setContractDuration(preset.contractDuration);
+    setLockInPeriod(preset.lockInPeriod);
+    setTerminationPenalty(preset.terminationPenalty);
+  };
 
   const value = useMemo<WorldStateValue>(() => {
     const safetyBuffer = 5000;
@@ -241,6 +362,7 @@ export function FinancialWorldProvider({ children }: { children: ReactNode }) {
         travel: (travel / allocationTotal) * 100,
         emergency: (emergency / allocationTotal) * 100,
       },
+      applyStudentPreset,
       commitmentName,
       setCommitmentName,
       recurringCost,
@@ -280,6 +402,7 @@ export function FinancialWorldProvider({ children }: { children: ReactNode }) {
         risk,
         reserveBreachMonth: reserveBreach > -1 ? reserveBreach : null,
       },
+      applyBusinessPreset,
     };
   }, [
     alternativeCost,

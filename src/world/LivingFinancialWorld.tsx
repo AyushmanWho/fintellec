@@ -6,6 +6,7 @@ import { IntelligenceScene } from "./scenes/IntelligenceScene";
 import { StudentAllocationScene } from "./scenes/StudentAllocationScene";
 import { WorldCanvas } from "./WorldCanvas";
 import {
+  BUSINESS_PRESETS,
   FinancialWorldProvider,
   formatRupees,
   type PaymentMonths,
@@ -14,6 +15,7 @@ import {
   type RevenueScenario,
   type BillingFrequency,
   type LockInPeriod,
+  STUDENT_PRESETS,
   useFinancialWorld,
 } from "./WorldState";
 
@@ -68,7 +70,7 @@ function TextControl({
 }
 
 export function DecisionSection() {
-  const { decisionPath, setDecisionPath } = useFinancialWorld();
+  const { decisionPath, setDecisionPath, purchaseCost, student } = useFinancialWorld();
   return (
     <section
       className="world-scene-section decision-world"
@@ -76,12 +78,30 @@ export function DecisionSection() {
       data-motion-section="decision"
     >
       <div className="world-copy" data-motion-reveal>
-        <p className="section-kicker">One choice, many tomorrows</p>
+        <p className="section-kicker">01 · One choice, many tomorrows</p>
         <h2>Every decision moves something.</h2>
         <p className="world-intro">
           One decision leaves a single origin, then changes the direction of everything that
-          follows.
+          follows. Select a branch below to inspect its downstream trajectory.
         </p>
+        <div className="decision-ledger-card" aria-live="polite">
+          <div>
+            <span>Selected Branch</span>
+            <strong>{decisionPath === "act" ? "Path A · Act Now" : "Path B · Think Ahead"}</strong>
+          </div>
+          <div>
+            <span>Illustrative Outlay</span>
+            <strong>{formatRupees(purchaseCost)}</strong>
+          </div>
+          <div>
+            <span>Goal Timeline Impact</span>
+            <strong className="mint-ink">
+              {decisionPath === "act"
+                ? `+${student.goalDelayMonths.toFixed(1)} mo`
+                : `+${student.delayedGoalMonths.toFixed(1)} mo`}
+            </strong>
+          </div>
+        </div>
       </div>
       <div className="path-labels" aria-label="Decision paths">
         <button
@@ -131,11 +151,11 @@ export function IntelligenceSection() {
       data-motion-section="intelligence"
     >
       <div className="world-copy world-copy--right" data-motion-reveal>
-        <p className="section-kicker">Financial intelligence</p>
+        <p className="section-kicker">02 · Financial intelligence</p>
         <h2>See the decisions before you make them.</h2>
         <p className="world-intro">
-          Move through the next twelve months. The mint trajectory reflects the current illustrative
-          scenario.
+          Move through the next twelve months. The fresh mint trajectory reflects your simulated
+          purchase against the baseline cash curve.
         </p>
         <div className="world-controls">
           <RangeControl
@@ -181,7 +201,7 @@ export function IntelligenceSection() {
             </div>
             <div>
               <span>Simulated</span>
-              <strong>{formatRupees(simulated)}</strong>
+              <strong className="mint-ink">{formatRupees(simulated)}</strong>
             </div>
             <div>
               <span>Difference</span>
@@ -194,11 +214,11 @@ export function IntelligenceSection() {
           </div>
           <p className="impact-note">
             {student.safetyBreachMonth === null
-              ? "The illustrative projection remains above the selected safety buffer."
-              : `The illustrative balance crosses the safety buffer in month ${student.safetyBreachMonth}.`}
+              ? "Status · The illustrative projection remains above the selected safety buffer."
+              : `Warning · The illustrative balance crosses the safety buffer in month ${student.safetyBreachMonth}.`}
           </p>
         </div>
-        <small className="world-disclaimer">Illustrative sample data, not financial advice.</small>
+        <small className="world-disclaimer">Illustrative sample data · Not financial advice.</small>
       </div>
     </section>
   );
@@ -225,6 +245,7 @@ export function StudentSection() {
     setAlternativeCost,
     student,
     allocations,
+    applyStudentPreset,
   } = useFinancialWorld();
 
   return (
@@ -234,11 +255,37 @@ export function StudentSection() {
       data-motion-section="student"
     >
       <div className="world-copy" data-motion-reveal>
-        <p className="section-kicker">Personal decisions</p>
+        <p className="section-kicker">01 · Personal decision instrument</p>
         <h2>Make room for what matters.</h2>
         <p className="world-intro">
-          Understand how today’s spending decisions can affect your future goals.
+          Understand how today’s spending decisions affect your future goals. Choose a preset
+          scenario or dial in your exact numbers below.
         </p>
+
+        <div className="world-preset-strip" role="group" aria-label="Student purchase presets">
+          <span className="world-preset-kicker">Quick Scenarios</span>
+          <div className="world-preset-buttons">
+            {STUDENT_PRESETS.map((preset) => {
+              const isSelected =
+                purchaseName === preset.purchaseName && purchaseCost === preset.purchaseCost;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  className={`world-preset-btn whitespace-nowrap shrink-0 ${
+                    isSelected ? "is-active" : ""
+                  }`}
+                  onClick={() => applyStudentPreset(preset)}
+                >
+                  <span>{preset.label}</span>
+                  <strong>{formatRupees(preset.purchaseCost)}</strong>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="world-controls">
           <TextControl label="Purchase name" value={purchaseName} onChange={setPurchaseName} />
           <RangeControl
@@ -275,7 +322,9 @@ export function StudentSection() {
                 <button
                   key={structure}
                   aria-pressed={paymentStructure === structure}
-                  className={paymentStructure === structure ? "active" : ""}
+                  className={`whitespace-nowrap shrink-0 ${
+                    paymentStructure === structure ? "active" : ""
+                  }`}
                   onClick={() => setPaymentStructure(structure)}
                 >
                   {structure === "upfront"
@@ -295,7 +344,9 @@ export function StudentSection() {
                   <button
                     key={months}
                     aria-pressed={paymentMonths === months}
-                    className={paymentMonths === months ? "active" : ""}
+                    className={`whitespace-nowrap shrink-0 ${
+                      paymentMonths === months ? "active" : ""
+                    }`}
                     onClick={() => setPaymentMonths(months)}
                   >
                     {months} months
@@ -314,21 +365,31 @@ export function StudentSection() {
             onChange={setSavingsAllocation}
           />
           <div className="allocation-readout" aria-live="polite">
-            {Object.entries(allocations).map(([label, value]) => (
-              <div key={label}>
-                <span>{label}</span>
-                <strong>{Math.round(value)}%</strong>
-              </div>
-            ))}
+            {Object.entries(allocations).map(([label, value]) => {
+              const pct = Math.round(value);
+              return (
+                <div key={label} className="allocation-cell">
+                  <div className="allocation-cell-head">
+                    <span>{label}</span>
+                    <strong>{pct}%</strong>
+                  </div>
+                  <div className="allocation-mini-bar" aria-hidden="true">
+                    <i style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
           <div className="alternative-paths">
             <div>
-              <span>Current path</span>
+              <span>Current path ({formatRupees(Math.round(student.monthlyPayment))} / mo)</span>
               <strong>{student.goalDelayMonths.toFixed(1)} mo goal impact</strong>
             </div>
             <div>
               <span>Delay 45 days</span>
-              <strong>{student.delayedGoalMonths.toFixed(1)} mo goal impact</strong>
+              <strong className="mint-ink">
+                {student.delayedGoalMonths.toFixed(1)} mo goal impact
+              </strong>
             </div>
             <label>
               <span>Lower-cost comparison</span>
@@ -349,9 +410,9 @@ export function StudentSection() {
         </button>
       </div>
       <div className="destination-labels" aria-hidden="true">
-        <span>Savings</span>
-        <span>Travel</span>
-        <span>Emergency reserve</span>
+        <span>01 · Savings</span>
+        <span>02 · Travel</span>
+        <span>03 · Emergency reserve</span>
       </div>
       {cohortOpen && (
         <div
@@ -408,6 +469,7 @@ export function BusinessSection() {
     retainerValue,
     setRetainerValue,
     business,
+    applyBusinessPreset,
   } = useFinancialWorld();
 
   return (
@@ -417,11 +479,41 @@ export function BusinessSection() {
       data-motion-section="business"
     >
       <div className="world-copy world-copy--right" data-motion-reveal>
-        <p className="section-kicker">Commitment intelligence</p>
+        <p className="section-kicker">02 · Commitment intelligence</p>
         <h2>Know what your commitments cost tomorrow.</h2>
         <p className="world-intro">
-          Understand how recurring expenses behave when revenue changes.
+          Understand how recurring expenses behave when revenue changes. Test a commitment preset or
+          calibrate your operating model.
         </p>
+
+        <div
+          className="world-preset-strip world-preset-strip--dark"
+          role="group"
+          aria-label="Business commitment presets"
+        >
+          <span className="world-preset-kicker">Commitment Presets</span>
+          <div className="world-preset-buttons">
+            {BUSINESS_PRESETS.map((preset) => {
+              const isSelected =
+                commitmentName === preset.commitmentName && recurringCost === preset.recurringCost;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  className={`world-preset-btn whitespace-nowrap shrink-0 ${
+                    isSelected ? "is-active" : ""
+                  }`}
+                  onClick={() => applyBusinessPreset(preset)}
+                >
+                  <span>{preset.label}</span>
+                  <strong>{formatRupees(preset.recurringCost)}/mo</strong>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="world-controls">
           <TextControl
             label="Commitment name"
@@ -435,7 +527,9 @@ export function BusinessSection() {
                 <button
                   key={scenario}
                   aria-pressed={revenueScenario === scenario}
-                  className={revenueScenario === scenario ? "active" : ""}
+                  className={`whitespace-nowrap shrink-0 ${
+                    revenueScenario === scenario ? "active" : ""
+                  }`}
                   onClick={() => setRevenueScenario(scenario)}
                 >
                   {scenario === "conservative"
@@ -454,7 +548,9 @@ export function BusinessSection() {
                 <button
                   key={frequency}
                   aria-pressed={billingFrequency === frequency}
-                  className={billingFrequency === frequency ? "active" : ""}
+                  className={`whitespace-nowrap shrink-0 ${
+                    billingFrequency === frequency ? "active" : ""
+                  }`}
                   onClick={() => setBillingFrequency(frequency)}
                 >
                   {frequency}
@@ -469,7 +565,7 @@ export function BusinessSection() {
               billingFrequency === "annual" ? "year" : "month"
             }`}
             min={1000}
-            max={20000}
+            max={25000}
             step={500}
             onChange={setRecurringCost}
           />
@@ -489,7 +585,9 @@ export function BusinessSection() {
                 <button
                   key={months}
                   aria-pressed={lockInPeriod === months}
-                  className={lockInPeriod === months ? "active" : ""}
+                  className={`whitespace-nowrap shrink-0 ${
+                    lockInPeriod === months ? "active" : ""
+                  }`}
                   onClick={() => setLockInPeriod(months)}
                 >
                   {months === 0 ? "None" : `${months} mo`}
@@ -563,7 +661,7 @@ export function BusinessSection() {
           <div className="business-readout" aria-live="polite">
             <div>
               <span>Cash runway</span>
-              <strong>{business.runway.toFixed(1)} mo</strong>
+              <strong className="mint-accent">{business.runway.toFixed(1)} mo</strong>
             </div>
             <div>
               <span>Break-even</span>

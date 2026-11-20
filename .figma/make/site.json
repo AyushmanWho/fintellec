@@ -1,5 +1,6 @@
 {
-  "description": "Explore how purchases, payments and business commitments affect future finances with interactive scenarios for students, professionals and small business owners.",
+  "title": "Fintellec — Spatial Financial Clarity",
+  "description": "High-contrast monochrome and fresh mint interactive 3D financial clarity platform for students and founders to simulate purchases, EMIs, and cash runway.",
   "robots": {
     "index": false
   },

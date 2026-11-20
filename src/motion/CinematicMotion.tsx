@@ -198,10 +198,9 @@ export function useCinematicMotion(
 
     const context = gsap.context(() => {
       const introElements = {
-        eyebrow: ".hero-copy .eyebrow",
         headline: ".hero-copy h1",
         support: ".hero-support",
-        cta: ".hero-copy .primary-cta",
+        cta: ".hero-copy .hero-cta-group",
       };
 
       if (reducedMotion) {
@@ -216,10 +215,9 @@ export function useCinematicMotion(
           gsap.set(Object.values(introElements), { autoAlpha: 0, y: 18 });
           const introduction = gsap
             .timeline({ defaults: { ease: "power3.out" } })
-            .to(introElements.eyebrow, { autoAlpha: 1, y: 0, duration: 0.28 }, 1.04)
-            .to(introElements.headline, { autoAlpha: 1, y: 0, duration: 0.46 }, 1.22)
-            .to(introElements.support, { autoAlpha: 1, y: 0, duration: 0.32 }, 1.68)
-            .to(introElements.cta, { autoAlpha: 1, y: 0, duration: 0.35 }, 1.82);
+            .to(introElements.headline, { autoAlpha: 1, y: 0, duration: 0.46 }, 1.1)
+            .to(introElements.support, { autoAlpha: 1, y: 0, duration: 0.32 }, 1.56)
+            .to(introElements.cta, { autoAlpha: 1, y: 0, duration: 0.35 }, 1.72);
           // GPU shader compilation cannot prolong the essential copy and CTA reveal.
           introDeadline = setTimeout(() => introduction.progress(1), 2400);
         } else {

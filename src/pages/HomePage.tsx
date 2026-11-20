@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { HomepageJourney } from "../story/HomepageJourney";
-import { JourneyNavigation } from "../story/JourneyNavigation";
 import StudentStoryWorld from "../story/StudentStoryWorld";
 import {
   PageTransitionLink,
@@ -33,29 +32,32 @@ export default function HomePage() {
 
   return (
     <div className="homepage" ref={app}>
-      <JourneyNavigation root={app} />
       <HomepageJourney root={app} playIntro={playIntro} />
       <main>
         <section className="hero" id="top" data-motion-section="hero">
           <div className="hero-copy">
-            <p className="eyebrow">Made for student life</p>
             <h1>
               Every rupee has
-              <br />a place to go.
+              <br />a <em className="editorial-serif">place to go.</em>
             </h1>
             <p className="hero-support">
-              Understand where today’s financial decisions <br />
-              can take you tomorrow.
+              Fintellec helps students understand where their money is going every month—so before a
+              rupee leaves your hand, you can see the story it builds.
             </p>
-            <PageTransitionLink className="primary-cta" href="/student">
-              Explore Fintellec <ArrowRight size={18} />
-            </PageTransitionLink>
+            <div className="hero-cta-group">
+              <PageTransitionLink className="primary-cta" href="/signin">
+                Open Web App <ArrowRight size={16} />
+              </PageTransitionLink>
+              <PageTransitionLink className="secondary-cta" href="/app">
+                See how it works
+              </PageTransitionLink>
+            </div>
           </div>
           <div className="coin-canvas hero-coin-anchor" id="hero-coin-anchor" aria-hidden="true" />
           <div className="hero-footer">
             <span>A clearer way to think before you spend</span>
             <a href="#student-life">
-              Follow the rupee <ArrowDown size={15} />
+              Follow the rupee <ArrowDown size={14} />
             </a>
           </div>
         </section>

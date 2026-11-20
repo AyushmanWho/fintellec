@@ -7,117 +7,118 @@ export default function StudentStoryWorld() {
     <div className="student-story">
       <section className="story-section story-life" id="student-life" aria-labelledby="life-title">
         <div className="story-copy story-copy--left">
-          <p className="section-kicker story-chapter-kicker">
-            <span className="story-chapter-index">01</span> Life in motion
-          </p>
-          <h2 id="life-title">Student life is full of moving parts.</h2>
+          <p className="story-eyebrow-note">The monthly reality</p>
+          <h2 id="life-title">
+            Student life is full of <em className="editorial-serif">moving parts.</em>
+          </h2>
           <p>
-            A new course. A laptop upgrade. A weekend away. Everyday spending. They all draw from
-            the same place.
+            A new course, a laptop upgrade, a weekend trip with friends, and everyday coffee or
+            metro rides all pull from the same monthly pool—long before the month is over.
           </p>
+
+          <div className="story-month-contrast" data-story-details>
+            <div>
+              <small>1st of the month</small>
+              <strong>₹18,000 feels infinite</strong>
+            </div>
+            <div>
+              <small>25th of the month</small>
+              <strong>₹1,140 left for 6 days</strong>
+            </div>
+          </div>
         </div>
       </section>
+
       <section
         className="story-section story-choice"
         id="the-choice"
         aria-labelledby="choice-title"
       >
         <div className="story-copy story-copy--right">
-          <p className="section-kicker story-chapter-kicker">
-            <span className="story-chapter-index">02</span> A moment to think
+          <p className="story-eyebrow-note">The 5-second pause</p>
+          <h2 id="choice-title">
+            One choice can move <em className="editorial-serif">another goal.</em>
+          </h2>
+          <p>
+            Every rupee you commit today reshapes what remains for next month. Seeing both paths
+            side by side turns an impulse into a calm, conscious decision.
           </p>
-          <h2 id="choice-title">One choice can move another goal.</h2>
-          <p>Sometimes what you choose today changes what becomes possible next.</p>
-          <div className="story-path-copy" data-story-details>
-            <span>
-              <span className="story-detail-letter" aria-hidden="true">
-                A
-              </span>
-              <span>
-                <b>Enjoy it now.</b> One direction.
-              </span>
-            </span>
-            <span>
-              <span className="story-detail-letter" aria-hidden="true">
-                B
-              </span>
-              <span>
-                <b>Keep something for later.</b> Another possibility.
-              </span>
-            </span>
+          <div className="story-tradeoff-ledger" data-story-details>
+            <div className="story-tradeoff-line">
+              <span>Pay ₹8,500 all at once today</span>
+              <strong>Shifts semester trip back 3 weeks</strong>
+            </div>
+            <div className="story-tradeoff-line story-tradeoff-line--mint">
+              <span>Pace it over 3 months</span>
+              <strong>Keeps ₹5,600 breathing room intact</strong>
+            </div>
           </div>
         </div>
       </section>
+
       <section className="story-section story-goals" id="your-plans" aria-labelledby="goals-title">
         <div className="story-copy story-copy--left">
-          <p className="section-kicker story-chapter-kicker">
-            <span className="story-chapter-index">03</span> Your plans, your priorities
+          <p className="story-eyebrow-note">Your three vaults</p>
+          <h2 id="goals-title">
+            Every rupee has a <em className="editorial-serif">place to go.</em>
+          </h2>
+          <p>
+            Your bigger plans deserve a dedicated home alongside today’s spending—not whatever
+            happens to be left over when the month ends.
           </p>
-          <h2 id="goals-title">Keep what matters in view.</h2>
-          <p>Your plans deserve a place alongside today’s spending.</p>
-          <div className="story-destinations" data-story-details>
-            <span>
-              <span>
-                <b>Learn</b> A new skill, course or opportunity.
-              </span>
-            </span>
-            <span>
-              <span>
-                <b>Explore</b> Travel and personal experiences.
-              </span>
-            </span>
-            <span>
-              <span>
-                <b>Keep back</b> A little financial breathing room.
-              </span>
-            </span>
+
+          <div className="story-vault-strip" data-story-details>
+            <div>
+              <b>Learn</b>
+              <span>Courses, cohorts &amp; creative tools</span>
+            </div>
+            <div>
+              <b>Explore</b>
+              <span>The semester trip with friends</span>
+            </div>
+            <div>
+              <b>Keep back</b>
+              <span>An untouchable rainy-day cushion</span>
+            </div>
           </div>
         </div>
       </section>
+
       <section className="story-section story-why" id="why-fintellec" aria-labelledby="why-title">
         <div className="story-copy story-copy--right">
-          <p className="section-kicker story-chapter-kicker">
-            <span className="story-chapter-index">04</span> A different way to think
-          </p>
-          <h2 id="why-title">More clarity. Less guesswork.</h2>
+          <p className="story-eyebrow-note story-eyebrow-note--light">Why we built it</p>
+          <h2 id="why-title">
+            Understand where your money goes <em className="editorial-serif">every month.</em>
+          </h2>
           <p>
-            Fintellec helps you compare choices and understand what they could mean for the plans
-            that matter to you.
+            This app helps students understand where their money is going every month. Most apps
+            only hand you a receipt after your balance hits zero—Fintellec gives you clarity while
+            the choice is still in your hand.
           </p>
-          <div className="story-capabilities" data-story-details>
-            <p>
-              <span>01</span> Compare payment choices.
-            </p>
-            <p>
-              <span>02</span> Understand how spending can shift your goals.
-            </p>
-            <p>
-              <span>03</span> Think beyond the immediate purchase.
-            </p>
-          </div>
+          <p className="story-quiet-signature" data-story-details>
+            No spreadsheets · No bank jargon · Built for campus life
+          </p>
         </div>
       </section>
+
       <section
         className="story-section story-final"
         id="your-direction"
         aria-labelledby="final-title"
       >
         <div className="story-copy story-copy--center">
-          <a
-            className="story-final-wordmark"
-            href="#top"
-            aria-label="Fintellec, back to the beginning"
-          >
-            <img src="/fintellec-mark.png" alt="" /> FINTELLEC
-          </a>
-          <p className="section-kicker story-chapter-kicker">
-            <span className="story-chapter-index">05</span> Your direction
-          </p>
-          <h2 id="final-title">Your next move starts here.</h2>
-          <p>Give your money a direction that makes sense for you.</p>
-          <PageTransitionLink className="primary-cta" href="/student">
-            Explore the student experience <ArrowRight size={18} />
-          </PageTransitionLink>
+          <h2 id="final-title">
+            Your next move <em className="editorial-serif">starts here.</em>
+          </h2>
+          <p>Give every rupee a direction that makes sense for your month.</p>
+          <div className="final-cta-group">
+            <PageTransitionLink className="primary-cta" href="/signin">
+              Sign in to Web App <ArrowRight size={16} />
+            </PageTransitionLink>
+            <PageTransitionLink className="secondary-cta" href="/app">
+              Explore our app
+            </PageTransitionLink>
+          </div>
         </div>
       </section>
     </div>
