@@ -49,6 +49,9 @@ export function useHomepageJourney(root: RefObject<HTMLElement | null>) {
       page.dispatchEvent(new CustomEvent("journeychange", { detail: layout.current }));
     };
     const scheduleUpdate = () => {
+      layout.current.scrollY = window.scrollY;
+      layout.current.stops = stops;
+      layout.current.chapter = chapterAtScroll(window.scrollY, stops);
       if (!frame) frame = requestAnimationFrame(update);
     };
     const measure = () => {
@@ -61,9 +64,7 @@ export function useHomepageJourney(root: RefObject<HTMLElement | null>) {
       const chapters = Array.from(page.querySelectorAll<HTMLElement>(".story-section"));
       stops = [
         documentTop(hero) + hero.offsetHeight * 0.12,
-        ...chapters.map((section, idx) =>
-          idx === chapters.length - 1 ? maxScroll : Math.min(maxScroll, documentTop(section)),
-        ),
+        ...chapters.map((section) => Math.min(maxScroll, documentTop(section))),
       ];
       // Route entrance transforms must not get baked into permanent scroll coordinates.
       const routeShift = page.getBoundingClientRect().top + window.scrollY - documentTop(page);

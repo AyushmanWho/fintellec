@@ -14,6 +14,7 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useNavigate } from "react-router";
+import { HERO_TYPE_COMPLETE_EVENT } from "../lib/heroIntro";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -195,16 +196,18 @@ export function useCinematicMotion(
   useLayoutEffect(() => {
     if (!scope.current) return;
     let introDeadline: ReturnType<typeof setTimeout> | undefined;
+    let finishOnScroll: (() => void) | undefined;
+    let startIntro: (() => void) | undefined;
 
     const context = gsap.context(() => {
-      const introElements = {
-        headline: ".hero-copy h1",
+      const restElements = {
         support: ".hero-support",
         cta: ".hero-copy .hero-cta-group",
+        footer: ".hero-footer",
       };
 
       if (reducedMotion) {
-        gsap.set("[data-motion-reveal], .hero-copy > *, .chart-primary, .chart-baseline", {
+        gsap.set("[data-motion-reveal], .hero-copy > *, .hero-footer", {
           clearProps: "all",
         });
         return;
@@ -212,68 +215,166 @@ export function useCinematicMotion(
 
       if (includeIntro) {
         if (playIntro) {
-          gsap.set(Object.values(introElements), { autoAlpha: 0, y: 18 });
+          gsap.set([restElements.support, restElements.cta], { autoAlpha: 0, y: 16 });
+          gsap.set(restElements.footer, { autoAlpha: 0, y: 10 });
           const introduction = gsap
-            .timeline({ defaults: { ease: "power3.out" } })
-            .to(introElements.headline, { autoAlpha: 1, y: 0, duration: 0.46 }, 1.1)
-            .to(introElements.support, { autoAlpha: 1, y: 0, duration: 0.32 }, 1.56)
-            .to(introElements.cta, { autoAlpha: 1, y: 0, duration: 0.35 }, 1.72);
-          // GPU shader compilation cannot prolong the essential copy and CTA reveal.
-          introDeadline = setTimeout(() => introduction.progress(1), 2400);
+            .timeline({ paused: true, defaults: { ease: "power3.out" } })
+            .to(restElements.support, { autoAlpha: 1, y: 0, duration: 0.42 }, 0.24)
+            .to(restElements.cta, { autoAlpha: 1, y: 0, duration: 0.42 }, 0.36)
+            .to(restElements.footer, { autoAlpha: 1, y: 0, duration: 0.38 }, 0.46);
+
+          startIntro = () => introduction.play();
+          finishOnScroll = () => {
+            if (window.scrollY > 40) introduction.progress(1);
+          };
+          window.addEventListener(HERO_TYPE_COMPLETE_EVENT, startIntro, { once: true });
+          window.addEventListener("scroll", finishOnScroll, { passive: true });
+          introDeadline = setTimeout(() => introduction.progress(1), 5200);
         } else {
-          gsap.set(Object.values(introElements), { autoAlpha: 1, y: 0 });
+          gsap.set(Object.values(restElements), { autoAlpha: 1, y: 0 });
         }
       }
 
       if (scope.current?.classList.contains("homepage")) {
         gsap.to(".hero-copy", {
-          y: -28,
+          y: -44,
+          scale: 0.95,
           opacity: 0,
           ease: "none",
           scrollTrigger: {
             trigger: ".hero",
             start: "top top",
-            end: "bottom 35%",
-            scrub: true,
+            end: "bottom 32%",
+            scrub: 0.35,
           },
         });
+
+        const storySections = gsap.utils.toArray<HTMLElement>(".story-section");
+        storySections.forEach((section, idx) => {
+          const sheet = section.querySelector<HTMLElement>("[data-story-sheet]");
+          const crest = section.querySelector<HTMLElement>("[data-story-crest]");
+
+          if (sheet) {
+            gsap.fromTo(
+              sheet,
+              {
+                scaleX: 0.88,
+                y: 26,
+                borderTopLeftRadius: 56,
+                borderTopRightRadius: 56,
+                "--sheet-shadow": 1,
+              },
+              {
+                scaleX: 1,
+                y: 0,
+                borderTopLeftRadius: 0,
+                borderTopRightRadius: 0,
+                "--sheet-shadow": 0,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top 98%",
+                  end: "top 8%",
+                  scrub: 0.3,
+                },
+              },
+            );
+          }
+
+          if (crest) {
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top 96%",
+                  end: "top 8%",
+                  scrub: 0.3,
+                },
+              })
+              .fromTo(
+                crest,
+                { scaleX: 0, opacity: 0.25 },
+                { scaleX: 1, opacity: 1, ease: "power2.out", duration: 0.65 },
+                0,
+              )
+              .to(crest, { opacity: 0, ease: "power1.in", duration: 0.35 }, 0.65);
+          }
+
+          const nextSection = storySections[idx + 1];
+          const sectionCopy = section.querySelector<HTMLElement>(".story-copy");
+          if (nextSection && sectionCopy) {
+            const hasLiveCard = Boolean(sectionCopy.querySelector("[data-story-live-card]"));
+            gsap.to(sectionCopy, {
+              y: -34,
+              scale: 0.955,
+              opacity: hasLiveCard ? 1 : 0.22,
+              ease: "none",
+              scrollTrigger: {
+                trigger: nextSection,
+                start: "top 96%",
+                end: "top 18%",
+                scrub: 0.35,
+              },
+            });
+          }
+        });
+
         gsap.utils.toArray<HTMLElement>(".story-copy").forEach((copy) => {
-          gsap.from(copy.querySelectorAll(":scope > :not([data-story-details])"), {
-            y: 26,
-            opacity: 0.15,
-            stagger: 0.07,
+          const copyNodes = copy.querySelectorAll(
+            ":scope > :not([data-story-details]):not([data-story-live-card])",
+          );
+          if (copyNodes.length === 0) return;
+          gsap.from(copyNodes, {
+            y: 34,
+            opacity: 0.08,
+            stagger: 0.06,
             ease: "power2.out",
             scrollTrigger: {
               trigger: copy,
-              start: "top 92%",
-              end: "top 45%",
-              scrub: true,
+              start: "top 93%",
+              end: "top 46%",
+              scrub: 0.35,
+            },
+          });
+        });
+        gsap.utils.toArray<HTMLElement>("[data-story-live-card]").forEach((card) => {
+          gsap.from(card, {
+            y: 28,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 96%",
+              end: "top 60%",
+              scrub: 0.35,
             },
           });
         });
         gsap.utils.toArray<HTMLElement>("[data-story-details]").forEach((details) => {
           gsap.from(details, {
+            y: 44,
             "--detail-line": 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: details,
-              start: "top 94%",
-              end: "top 65%",
-              scrub: true,
-            },
-          });
-          gsap.from(details.children, {
-            x: -14,
-            opacity: 0.12,
-            stagger: 0.12,
             ease: "power2.out",
             scrollTrigger: {
               trigger: details,
-              start: "top 90%",
-              end: "top 53%",
-              scrub: true,
+              start: "top 96%",
+              end: "top 38%",
+              scrub: 0.4,
             },
           });
+          if (details.children.length > 0) {
+            gsap.from(details.children, {
+              y: 12,
+              opacity: 0.14,
+              stagger: 0.08,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: details,
+                start: "top 92%",
+                end: "top 48%",
+                scrub: 0.38,
+              },
+            });
+          }
         });
       }
 
@@ -311,6 +412,8 @@ export function useCinematicMotion(
 
     return () => {
       clearTimeout(introDeadline);
+      if (startIntro) window.removeEventListener(HERO_TYPE_COMPLETE_EVENT, startIntro);
+      if (finishOnScroll) window.removeEventListener("scroll", finishOnScroll);
       context.revert();
     };
   }, [includeIntro, playIntro, reducedMotion, scope]);

@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment } from "@react-three/drei";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import reliefContours from "./fintellec-relief.json";
 
@@ -28,29 +28,98 @@ type CoinProps = {
   skipAssembly: boolean;
 };
 
+const COIN_DETAIL = typeof window !== "undefined" && window.innerWidth < 700 ? 64 : 96;
+
+const sharedCoinBodyGeometry = new THREE.CylinderGeometry(1, 1, 0.19, COIN_DETAIL, 1, false);
+const sharedCoinRidgeGeometry = new THREE.BoxGeometry(0.027, 0.185, 0.052);
+const sharedCoinOuterRimGeometry = new THREE.TorusGeometry(0.947, 0.045, 12, COIN_DETAIL);
+const sharedCoinInnerRingGeometry = new THREE.TorusGeometry(0.74, 0.016, 8, COIN_DETAIL);
+
+const sharedCoinBodyMaterials = [
+  new THREE.MeshPhysicalMaterial({
+    color: "#32ab97",
+    metalness: 0.78,
+    roughness: 0.36,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.38,
+  }),
+  new THREE.MeshPhysicalMaterial({
+    color: "#4ebfa8",
+    metalness: 0.74,
+    roughness: 0.38,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.36,
+  }),
+  new THREE.MeshPhysicalMaterial({
+    color: "#43b49d",
+    metalness: 0.76,
+    roughness: 0.38,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.36,
+  }),
+];
+
+const sharedCoinRidgeMaterial = new THREE.MeshPhysicalMaterial({
+  color: "#299683",
+  metalness: 0.84,
+  roughness: 0.34,
+  clearcoat: 0.28,
+});
+
+const sharedCoinReliefMaterial = new THREE.MeshPhysicalMaterial({
+  color: "#3c9e8a",
+  metalness: 0.78,
+  roughness: 0.38,
+  clearcoat: 0.22,
+});
+
+const sharedCoinTopRimMaterial = new THREE.MeshPhysicalMaterial({
+  color: "#7dd4c0",
+  metalness: 0.88,
+  roughness: 0.26,
+  clearcoat: 0.35,
+});
+
+const sharedCoinBottomRimMaterial = new THREE.MeshPhysicalMaterial({
+  color: "#38a994",
+  metalness: 0.88,
+  roughness: 0.26,
+  clearcoat: 0.35,
+});
+
+const sharedCoinInnerRingMaterial = new THREE.MeshPhysicalMaterial({
+  color: "#8de0cc",
+  metalness: 0.86,
+  roughness: 0.28,
+});
+
+const sharedRidgeMatrices = Array.from({ length: 56 }, (_, index) => {
+  const transform = new THREE.Object3D();
+  const angle = (index / 56) * Math.PI * 2;
+  transform.position.set(Math.cos(angle) * 1.002, 0, Math.sin(angle) * 1.002);
+  transform.rotation.set(0, -angle, 0);
+  transform.updateMatrix();
+  return transform.matrix.clone();
+});
+
 function ReededEdge() {
   const ridges = useRef<THREE.InstancedMesh>(null);
 
   useLayoutEffect(() => {
     if (!ridges.current) return;
-    const transform = new THREE.Object3D();
-
-    for (let index = 0; index < 56; index += 1) {
-      const angle = (index / 56) * Math.PI * 2;
-      transform.position.set(Math.cos(angle) * 1.002, 0, Math.sin(angle) * 1.002);
-      transform.rotation.set(0, -angle, 0);
-      transform.updateMatrix();
-      ridges.current.setMatrixAt(index, transform.matrix);
+    for (let index = 0; index < sharedRidgeMatrices.length; index += 1) {
+      ridges.current.setMatrixAt(index, sharedRidgeMatrices[index]);
     }
-
     ridges.current.instanceMatrix.needsUpdate = true;
   }, []);
 
   return (
-    <instancedMesh ref={ridges} args={[undefined, undefined, 56]} castShadow>
-      <boxGeometry args={[0.027, 0.185, 0.052]} />
-      <meshPhysicalMaterial color="#2ea994" metalness={0.98} roughness={0.28} clearcoat={0.42} />
-    </instancedMesh>
+    <instancedMesh
+      ref={ridges}
+      args={[sharedCoinRidgeGeometry, sharedCoinRidgeMaterial, 56]}
+      dispose={null}
+      castShadow
+    />
   );
 }
 
@@ -145,75 +214,50 @@ function Coin({
 
 // The approved manufactured coin, shared by the arch and the persistent protagonist.
 // Orientation and movement belong to its parent; the artwork never remounts on scroll.
-export function CoinArtwork() {
-  const detail = window.innerWidth < 700 ? 64 : 96;
-
+export const CoinArtwork = memo(function CoinArtwork() {
   return (
     <group>
-      <mesh castShadow receiveShadow>
-        <cylinderGeometry args={[1, 1, 0.19, detail, 1, false]} />
-        <meshPhysicalMaterial
-          attach="material-0"
-          color="#38bca6"
-          metalness={0.96}
-          roughness={0.27}
-          clearcoat={0.38}
-          clearcoatRoughness={0.32}
-        />
-        <meshPhysicalMaterial
-          attach="material-1"
-          color="#82dac5"
-          metalness={0.92}
-          roughness={0.24}
-          clearcoat={0.52}
-          clearcoatRoughness={0.2}
-        />
-        <meshPhysicalMaterial
-          attach="material-2"
-          color="#64ccb6"
-          metalness={0.94}
-          roughness={0.26}
-          clearcoat={0.4}
-        />
-      </mesh>
+      <mesh
+        geometry={sharedCoinBodyGeometry}
+        material={sharedCoinBodyMaterials}
+        dispose={null}
+        castShadow
+        receiveShadow
+      />
 
       <ReededEdge />
       {[-1, 1].map((face) => (
         <mesh
           key={`relief-${face}`}
           geometry={reliefGeometry}
+          material={sharedCoinReliefMaterial}
           dispose={null}
           position={[0, face * 0.1, 0]}
           rotation={[(-face * Math.PI) / 2, 0, 0]}
-        >
-          <meshPhysicalMaterial
-            color="#5cbda6"
-            metalness={0.94}
-            roughness={0.28}
-            clearcoat={0.35}
-          />
-        </mesh>
+        />
       ))}
 
       {[-0.098, 0.098].map((edge) => (
-        <mesh key={edge} position={[0, edge, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.947, 0.045, 12, detail]} />
-          <meshPhysicalMaterial
-            color={edge > 0 ? "#a4ead9" : "#4bc4ad"}
-            metalness={1}
-            roughness={0.17}
-            clearcoat={0.65}
-          />
-        </mesh>
+        <mesh
+          key={edge}
+          geometry={sharedCoinOuterRimGeometry}
+          material={edge > 0 ? sharedCoinTopRimMaterial : sharedCoinBottomRimMaterial}
+          dispose={null}
+          position={[0, edge, 0]}
+          rotation={[Math.PI / 2, 0, 0]}
+        />
       ))}
 
-      <mesh position={[0, 0.101, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.74, 0.016, 8, detail]} />
-        <meshPhysicalMaterial color="#b9f2e4" metalness={1} roughness={0.2} />
-      </mesh>
+      <mesh
+        geometry={sharedCoinInnerRingGeometry}
+        material={sharedCoinInnerRingMaterial}
+        dispose={null}
+        position={[0, 0.101, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+      />
     </group>
   );
-}
+});
 
 export const arcCoins: Omit<CoinProps, "index" | "compact" | "active" | "skipAssembly">[] = [
   { position: [-6.5, -1.45, -1.4], rotation: [1.25, 0.4, -0.2], scale: 1.05 },

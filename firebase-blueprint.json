@@ -1,0 +1,383 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private owner-only financial profile, wallet balances, streak stats, and security preferences for a Fintellec user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "campus": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "profession": {
+          "type": "string",
+          "enum": ["Student", "Sole Proprietor", "Business", "Other"]
+        },
+        "avatarStyle": {
+          "type": "string",
+          "enum": [
+            "adventurer",
+            "avataaars",
+            "bottts",
+            "fun-emoji",
+            "lorelei",
+            "micah",
+            "miniavs",
+            "notionists",
+            "open-peeps",
+            "pixel-art"
+          ]
+        },
+        "monthlyPool": {
+          "type": "number"
+        },
+        "extraIncome": {
+          "type": "number"
+        },
+        "resetDay": {
+          "type": "integer"
+        },
+        "walletAvailable": {
+          "type": "number"
+        },
+        "walletSavings": {
+          "type": "number"
+        },
+        "walletInvestment": {
+          "type": "number"
+        },
+        "walletGoalsReserve": {
+          "type": "number"
+        },
+        "walletPinHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "appLockEnabled": {
+          "type": "boolean"
+        },
+        "hideBalance": {
+          "type": "boolean"
+        },
+        "currentStreak": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "activeDays": {
+          "type": "integer"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "onboardingComplete": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "campus",
+        "profession",
+        "avatarStyle",
+        "monthlyPool",
+        "extraIncome",
+        "resetDay",
+        "walletAvailable",
+        "walletSavings",
+        "walletInvestment",
+        "walletGoalsReserve",
+        "walletPinHash",
+        "appLockEnabled",
+        "hideBalance",
+        "currentStreak",
+        "bestStreak",
+        "activeDays",
+        "lastActiveDate",
+        "onboardingComplete",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "An individual expense entry with category, payment mode, calendar date, and notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["UPI", "Card", "Cash", "Net Banking", "Wallet"]
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "categoryId",
+        "amount",
+        "paymentMode",
+        "date",
+        "notes",
+        "createdAt"
+      ]
+    },
+    "CategoryBudget": {
+      "title": "CategoryBudget",
+      "description": "Monthly spending cap and icon for a specific spending category.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "limit": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "icon", "limit", "createdAt", "updatedAt"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "A user savings vault with target amount, saved amount, and target date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "saved": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "custom": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subtitle",
+        "saved",
+        "target",
+        "targetDate",
+        "custom",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WalletMovement": {
+      "title": "WalletMovement",
+      "description": "Immutable ledger record of adding funds, moving between wallet buckets, or allocating to investments/goals.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["add", "move", "goal", "invest"]
+        },
+        "fromBucket": {
+          "type": "string",
+          "enum": ["external", "available", "savings", "investment", "goalsReserve"]
+        },
+        "toBucket": {
+          "type": "string",
+          "enum": ["available", "savings", "investment", "goalsReserve"]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "type",
+        "fromBucket",
+        "toBucket",
+        "amount",
+        "note",
+        "date",
+        "createdAt"
+      ]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification alert for onboarding, budget thresholds, streaks, or goal milestones.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "body", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only financial profile, wallet balances, streak counters, and security settings."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "User-owned expense entries."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/CategoryBudget" },
+      "description": "User-owned monthly category budgets."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User-owned savings goals."
+    },
+    "/users/{userId}/walletMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/WalletMovement" },
+      "description": "Append-only ledger of user wallet movements."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User-owned notifications feed."
+    }
+  }
+}

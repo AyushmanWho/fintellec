@@ -78,7 +78,6 @@ export function DecisionSection() {
       data-motion-section="decision"
     >
       <div className="world-copy" data-motion-reveal>
-        <p className="section-kicker">01 · One choice, many tomorrows</p>
         <h2>Every decision moves something.</h2>
         <p className="world-intro">
           One decision leaves a single origin, then changes the direction of everything that
@@ -151,7 +150,6 @@ export function IntelligenceSection() {
       data-motion-section="intelligence"
     >
       <div className="world-copy world-copy--right" data-motion-reveal>
-        <p className="section-kicker">02 · Financial intelligence</p>
         <h2>See the decisions before you make them.</h2>
         <p className="world-intro">
           Move through the next twelve months. The fresh mint trajectory reflects your simulated
@@ -255,7 +253,6 @@ export function StudentSection() {
       data-motion-section="student"
     >
       <div className="world-copy" data-motion-reveal>
-        <p className="section-kicker">01 · Personal decision instrument</p>
         <h2>Make room for what matters.</h2>
         <p className="world-intro">
           Understand how today’s spending decisions affect your future goals. Choose a preset
@@ -410,9 +407,9 @@ export function StudentSection() {
         </button>
       </div>
       <div className="destination-labels" aria-hidden="true">
-        <span>01 · Savings</span>
-        <span>02 · Travel</span>
-        <span>03 · Emergency reserve</span>
+        <span>Savings</span>
+        <span>Travel</span>
+        <span>Emergency reserve</span>
       </div>
       {cohortOpen && (
         <div
@@ -479,7 +476,6 @@ export function BusinessSection() {
       data-motion-section="business"
     >
       <div className="world-copy world-copy--right" data-motion-reveal>
-        <p className="section-kicker">02 · Commitment intelligence</p>
         <h2>Know what your commitments cost tomorrow.</h2>
         <p className="world-intro">
           Understand how recurring expenses behave when revenue changes. Test a commitment preset or

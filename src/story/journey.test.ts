@@ -1,14 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  CHAPTER4_PHONE_9_16_SPECS,
   chapterAtScroll,
   clamp01,
   coinChamberScale,
   coinRollAtChapter,
+  computeBalanceTiltFromCost,
+  computeLightAtmosphere,
+  computeStationCoinOffset,
+  computeTerracottaImpact,
+  computeVaultRingOffsets,
   environmentVisibility,
+  rigidJourneyCoinScale,
   smoothstep,
   stationAnchor,
   stationMetrics,
+  stationScale,
   stationScrollWorldY,
 } from "./journey.ts";
 import {
@@ -70,8 +78,32 @@ test("stations stay in existence waiting at their page scroll coordinates while 
     assert.ok(stationScrollWorldY(center, center - 0.5, false, false) < anchorY);
     assert.ok(stationScrollWorldY(center, center + 0.5, false, false) > anchorY);
   }
-  assert.ok(coinChamberScale(1, 1) < coinChamberScale(0.2, 1));
+  // Rigid physical coin maintains identical diameter across Chapters 1..5
+  const rigid = rigidJourneyCoinScale(false, false);
+  for (const ch of [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]) {
+    assert.equal(coinChamberScale(ch, rigid), rigid);
+  }
+  // Chapter 1 exits forward down the brass/mint return chute clearing the twin piers
+  const [, , ch1DockZ] = computeStationCoinOffset(1, 1.0, false, false);
+  const [, , ch1ExitZ] = computeStationCoinOffset(1, 1.34, false, false);
+  assert.ok(ch1ExitZ > ch1DockZ + 0.55, `Ch1 exit z should clear piers forward, got ${ch1ExitZ}`);
+  // Chapter 2 exits forward down the brass chute ramp clearing the plinth base
+  const [, , ch2ExitZ] = computeStationCoinOffset(2, 2.34, false, false);
+  assert.ok(ch2ExitZ > 0.72, `Ch2 exit z should clear plinth rim, got ${ch2ExitZ}`);
+  // Chapter 3 exits forward out through the open vault doorway clearing the threshold lip
+  const [, , ch3ExitZ] = computeStationCoinOffset(3, 3.34, false, false);
+  assert.ok(ch3ExitZ > 0.85, `Ch3 exit z should clear vault doorway, got ${ch3ExitZ}`);
+  // Chapter 4 passes cleanly behind the centered 3D iPhone without touching glass or blocking the video
+  const [ch4DockX, , ch4DockZ] = computeStationCoinOffset(4, 4.0, false, false);
+  const [, ch4ExitY, ch4ExitZ] = computeStationCoinOffset(4, 4.34, false, false);
+  assert.equal(ch4DockX, 0);
+  assert.ok(ch4DockZ < -0.25, `Ch4 coin should pass cleanly behind iPhone, got z=${ch4DockZ}`);
+  assert.ok(ch4ExitZ < -0.25 && ch4ExitY < -1.4, `Ch4 coin should emerge cleanly below phone, got y=${ch4ExitY}`);
   assert.equal(stationAnchor(5, false, false)[0], 0);
+  for (const ch of [1, 2, 3, 4, 5] as const) {
+    assert.ok(stationScale(ch, false, false) >= 1.05, `Station ${ch} desktop scale should be substantial`);
+  }
+  assert.ok(stationScale(4, false, false) >= 1.4, "Ch4 iPhone should render prominently on desktop");
 });
 
 test("easing and degenerate measurements remain bounded", () => {
@@ -109,3 +141,58 @@ test("financial presets and purchase impact calculations remain deterministic", 
   assert.equal(purchaseImpact(1, 60000, "upfront", 6, 2), 0);
   assert.ok(formatRupees(68000).includes("68,000"));
 });
+
+test("station mechanical reactions and sheet-synced lighting behave predictably", () => {
+  const lightTilt = computeBalanceTiltFromCost(1500, "B");
+  const heavyTilt = computeBalanceTiltFromCost(14000, "B");
+  assert.ok(Math.abs(heavyTilt) > Math.abs(lightTilt));
+  assert.equal(computeBalanceTiltFromCost(8500, "A"), -computeBalanceTiltFromCost(8500, "B"));
+
+  const [outerEarly, , innerEarly] = computeVaultRingOffsets(0.24);
+  const [, , innerMid] = computeVaultRingOffsets(0.56);
+  assert.ok(outerEarly > innerEarly, "outer ring begins unlocking before inner ring");
+  assert.ok(innerMid > innerEarly, "inner ring unlocks sequentially after outer ring");
+
+  const gullakBefore = computeTerracottaImpact(4.2);
+  const gullakMid = computeTerracottaImpact(4.85);
+  assert.equal(gullakBefore.bounceY, 0);
+  assert.ok(gullakMid.bounceY < 0 && gullakMid.rimBoost > 0);
+
+  const heroAtmo = computeLightAtmosphere(0);
+  const obsidianAtmo = computeLightAtmosphere(4.0);
+  const finaleAtmo = computeLightAtmosphere(5.0);
+  assert.equal(heroAtmo.obsidianRimIntensity, 0);
+  assert.ok(obsidianAtmo.obsidianRimIntensity > 10, "obsidian chapter activates cool mint rim");
+  assert.equal(obsidianAtmo.sweepHex, "#bfece2");
+  assert.ok(finaleAtmo.terracottaGlowIntensity > 10);
+});
+
+test("Chapter 4 3D smartphone screen, bezel, and outer chassis strictly maintain 9:16 proportions", () => {
+  const { screen, bezel, frame, sideRailX } = CHAPTER4_PHONE_9_16_SPECS;
+  const targetRatio = 9 / 16;
+
+  const screenRatio = screen.width / screen.height;
+  const bezelOuterW = bezel.innerWidth + bezel.bevel * 2;
+  const bezelOuterH = bezel.innerHeight + bezel.bevel * 2;
+  const frameOuterW = frame.innerWidth + frame.bevel * 2;
+  const frameOuterH = frame.innerHeight + frame.bevel * 2;
+
+  assert.ok(Math.abs(screenRatio - targetRatio) < 1e-6, `Screen ratio ${screenRatio} must equal 9:16`);
+  assert.ok(
+    Math.abs(bezelOuterW / bezelOuterH - targetRatio) < 1e-6,
+    `Bezel outer ratio ${bezelOuterW / bezelOuterH} must equal 9:16`,
+  );
+  assert.ok(
+    Math.abs(frameOuterW / frameOuterH - targetRatio) < 1e-6,
+    `Frame outer ratio ${frameOuterW / frameOuterH} must equal 9:16`,
+  );
+  assert.ok(frameOuterW > bezelOuterW && bezelOuterW > screen.width);
+  assert.ok(frameOuterH > bezelOuterH && bezelOuterH > screen.height);
+  assert.ok(sideRailX > frameOuterW / 2 && sideRailX < frameOuterW / 2 + 0.02);
+
+  const screenTop = screen.offsetY + screen.height / 2;
+  const screenBottom = screen.offsetY - screen.height / 2;
+  assert.ok(bezelOuterH / 2 - screenTop >= 0.08, "Top bezel band clears 9:16 video cleanly");
+  assert.ok(screenBottom - -bezelOuterH / 2 >= 0.05, "Bottom bezel band clears 9:16 video cleanly");
+});
+
