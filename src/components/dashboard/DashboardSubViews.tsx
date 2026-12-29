@@ -171,7 +171,7 @@ export function AnalyticsView({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-slate-500">
-            Spending intelligence · {report.monthTitle}
+            Spending summary · {report.monthTitle}
           </p>
           <h2 className="text-2xl font-semibold text-slate-950 tracking-tight">
             Analytics &amp; reports
@@ -262,11 +262,11 @@ export function AnalyticsView({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 whitespace-nowrap"
             >
               {reportLoading ? (
-                <FinOrb size={18} variant="bare" speaking label="FIN synthesising" />
+                <FinOrb size={18} variant="bare" speaking label="FIN preparing" />
               ) : (
                 <FinLogo size={18} label="FIN logo" />
               )}
-              <span>{reportLoading ? "FIN synthesising..." : "FIN Report"}</span>
+              <span>{reportLoading ? "FIN preparing..." : "FIN Report"}</span>
             </button>
           )}
 
@@ -329,35 +329,35 @@ export function AnalyticsView({
               </div>
               <div className="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">
                 {data.comparedToPreviousPct === null
-                  ? "Baseline window"
+                  ? "First period"
                   : `${data.comparedToPreviousPct > 0 ? "+" : ""}${data.comparedToPreviousPct}% vs previous period`}
               </div>
             </div>
             <div className="p-5">
-              <div className="text-[11px] font-medium text-slate-500">Period average</div>
+              <div className="text-[11px] font-medium text-slate-500">Average spending</div>
               <div className="font-mono text-2xl font-semibold text-slate-950 tabular-nums mt-1">
                 <AnimatedMoney value={data.averageSpend} hideBalance={hide} durationMs={360} />
               </div>
               <div className="text-[11px] text-slate-500 mt-1">
-                Dashed line on B&amp;W chart
+                Dashed line on chart
               </div>
             </div>
             <div className="p-5">
-              <div className="text-[11px] font-medium text-slate-500">Remaining cap</div>
+              <div className="text-[11px] font-medium text-slate-500">Budget left</div>
               <div className="font-mono text-2xl font-semibold text-teal-700 tabular-nums mt-1">
                 <AnimatedMoney value={data.remainingBudget} hideBalance={hide} durationMs={360} />
               </div>
               <div className="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">
-                <AnimatedInt value={data.budgetUsagePct} suffix="% of cap used" durationMs={360} />
+                <AnimatedInt value={data.budgetUsagePct} suffix="% used" durationMs={360} />
               </div>
             </div>
             <div className="p-5">
-              <div className="text-[11px] font-medium text-slate-500">Peak spend day</div>
+              <div className="text-[11px] font-medium text-slate-500">Highest spend day</div>
               <div className="font-mono text-lg font-semibold text-slate-950 tabular-nums mt-1.5 truncate">
                 {hide ? "₹••••" : data.highestSpendingDay}
               </div>
               <div className="text-[11px] text-slate-500 mt-1">
-                Highest single-bucket outflow
+                Biggest spending day
               </div>
             </div>
           </div>
@@ -379,12 +379,12 @@ export function AnalyticsView({
 
             <FinHoverPeek
               targetId="card-category-share"
-              targetTitle="Category share breakdown"
+              targetTitle="Spending by category"
               className="lg:col-span-5 h-full"
             >
               <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold text-slate-950">Category share</h3>
+                  <h3 className="text-base font-semibold text-slate-950">Spending by category</h3>
                   <span className="font-mono text-[11px] text-slate-400 tabular-nums">
                     {data.categoryShares.length} active
                   </span>
@@ -394,11 +394,11 @@ export function AnalyticsView({
             </FinHoverPeek>
           </div>
 
-          {/* Redistributed from Dashboard: 7-Day Spend Rhythm + Payment Channels */}
+          {/* Redistributed from Dashboard: Last 7 Days + How You Paid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <FinHoverPeek
               targetId="chart-weekly-pulse"
-              targetTitle="7-day spend rhythm"
+              targetTitle="Last 7 days"
               className="lg:col-span-6 h-full"
             >
               <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4">
@@ -408,14 +408,14 @@ export function AnalyticsView({
 
             <FinHoverPeek
               targetId="card-payment-channels"
-              targetTitle="Payment channels"
+              targetTitle="How you paid"
               className="lg:col-span-6 h-full"
             >
               <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-950 text-sm">Payment channels</span>
+                  <span className="font-semibold text-slate-950 text-sm">How you paid</span>
                   <span className="font-mono text-slate-500 tabular-nums">
-                    {paymentModes.reduce((s, m) => s + m.count, 0)} transactions
+                    {paymentModes.reduce((s, m) => s + m.count, 0)} payments
                   </span>
                 </div>
                 <PaymentModeBar modes={paymentModes} hideBalance={hide} />
@@ -423,17 +423,17 @@ export function AnalyticsView({
             </FinHoverPeek>
           </div>
 
-          {/* Spent vs Budget + Day-of-Week Heatmap */}
+          {/* Budget vs. Spent + Spending by Weekday */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <FinHoverPeek
               targetId="card-spent-vs-budget"
-              targetTitle="Spent vs budget bars"
+              targetTitle="Budget vs. spent"
               className="lg:col-span-6 h-full"
             >
               <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4">
                 <div>
-                  <p className="text-xs text-slate-500">Spent vs budget</p>
-                  <h3 className="text-base font-semibold text-slate-950">Monthly category comparison</h3>
+                  <p className="text-xs text-slate-500">Budget check</p>
+                  <h3 className="text-base font-semibold text-slate-950">Category budgets</h3>
                 </div>
                 <SpentVsBudgetBars rows={data.spentVsBudget} hideBalance={hide} />
               </article>
@@ -441,15 +441,15 @@ export function AnalyticsView({
 
             <FinHoverPeek
               targetId="card-day-heatmap"
-              targetTitle="Day-of-week heatmap"
+              targetTitle="Spending by weekday"
               className="lg:col-span-6 h-full"
             >
               <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <div className="flex items-end justify-between gap-2">
                   <div>
-                    <p className="text-xs text-slate-500">Distribution</p>
-                    <h3 className="text-base font-semibold text-slate-950">Day-of-week heatmap</h3>
+                    <p className="text-xs text-slate-500">By weekday</p>
+                    <h3 className="text-base font-semibold text-slate-950">Spending by weekday</h3>
                   </div>
                   {busiestWeekday.amount > 0 && (
                     <span className="font-mono text-[11px] text-slate-500 tabular-nums">
@@ -512,8 +512,8 @@ export function AnalyticsView({
                   {aiInsight
                     ? `${aiInsight.headline} ${aiInsight.tips[0] ?? ""}`
                     : data.totalSpent > 0
-                      ? `You spent ${formatMoneyDisplay(data.totalSpent, hide)} in this ${windowType} window with ${formatMoneyDisplay(data.remainingBudget, hide)} remaining in your monthly budget.`
-                      : `No ${activeCatName.toLowerCase()} expenses recorded for this ${windowType} window yet.`}
+                      ? `You spent ${formatMoneyDisplay(data.totalSpent, hide)} in this period with ${formatMoneyDisplay(data.remainingBudget, hide)} left in your monthly budget.`
+                      : `No ${activeCatName.toLowerCase()} expenses added for this period yet.`}
                 </p>
               </div>
             </article>
@@ -559,7 +559,7 @@ const BUCKET_LABELS: Record<WalletBucket, string> = {
   available: "Available",
   savings: "Savings",
   investment: "Investment",
-  goalsReserve: "Goals Reserve",
+  goalsReserve: "Goal Savings",
 };
 
 const BUCKET_COLORS: Record<WalletBucket, string> = {
@@ -598,10 +598,10 @@ export function WalletView({
 
   const bucketItems = (
     [
-      { key: "available", val: state.wallet.available, desc: "Ready to spend or route" },
+      { key: "available", val: state.wallet.available, desc: "Ready to spend" },
       { key: "savings", val: state.wallet.savings, desc: "Protected monthly savings" },
-      { key: "investment", val: state.wallet.investment, desc: "Allocated to SIPs & funds" },
-      { key: "goalsReserve", val: state.wallet.goalsReserve, desc: "Earmarked for goal vaults" },
+      { key: "investment", val: state.wallet.investment, desc: "Invested in SIPs & funds" },
+      { key: "goalsReserve", val: state.wallet.goalsReserve, desc: "Set aside for goals" },
     ] as const
   ).map((b) => ({
     ...b,
@@ -618,16 +618,30 @@ export function WalletView({
   const [note, setNote] = useState("");
   const [formError, setFormError] = useState("");
   const [hoveredCatId, setHoveredCatId] = useState<string | null>(null);
+  const [pinnedCatId, setPinnedCatId] = useState<string | null>(null);
   const [focusedBucket, setFocusedBucket] = useState<WalletBucket>("available");
 
   const daysLeft = getDaysUntilReset(state.profile.resetDay);
   const monthPacePct = Math.max(8, Math.min(95, Math.round(((30 - Math.min(29, daysLeft)) / 30) * 100)));
 
-  const latestExpenseByCat = useMemo(() => {
-    const map = new Map<string, { title: string; amount: number; date: string }>();
+  const expensesByCat = useMemo(() => {
+    const map = new Map<
+      string,
+      Array<{ id: string; title: string; amount: number; date: string; paymentMode: string }>
+    >();
     for (const exp of state.expenses) {
-      if (!map.has(exp.categoryId)) {
-        map.set(exp.categoryId, { title: exp.title, amount: exp.amount, date: exp.date });
+      const list = map.get(exp.categoryId);
+      const entry = {
+        id: exp.id,
+        title: exp.title,
+        amount: exp.amount,
+        date: exp.date,
+        paymentMode: exp.paymentMode,
+      };
+      if (list) {
+        list.push(entry);
+      } else {
+        map.set(exp.categoryId, [entry]);
       }
     }
     return map;
@@ -681,7 +695,7 @@ export function WalletView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-slate-500">Physical pocket &amp; category budgets</p>
+          <p className="text-xs font-medium text-slate-500">Your money &amp; category budgets</p>
           <h2 className="text-2xl font-semibold text-slate-950 tracking-tight">Wallet &amp; budgets</h2>
         </div>
         <button
@@ -773,9 +787,9 @@ export function WalletView({
           <div className="p-5 sm:p-6 border-b border-slate-200 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-medium text-slate-500">Bucket distribution</div>
+                <div className="text-xs font-medium text-slate-500">Money split</div>
                 <div className="text-sm font-semibold text-slate-950 mt-0.5">
-                  Click any bucket to pre-select for deposit or transfer
+                  Click any card to add or move money
                 </div>
               </div>
               <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
@@ -880,19 +894,19 @@ export function WalletView({
         </div>
       </section>
 
-      {/* Dynamic Category Budgets & Headroom */}
+      {/* Dynamic Category Budgets */}
       <section className="space-y-4" aria-labelledby="wallet-cat-budgets-heading">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-slate-500 font-mono tabular-nums">
-              {categories.length} monthly caps · {formatMoneyDisplay(totalCatSpent, hide)} /{" "}
-              {formatMoneyDisplay(totalCatCap, hide)} used · hover a category for live pace
+              {categories.length} budgets · {formatMoneyDisplay(totalCatSpent, hide)} /{" "}
+              {formatMoneyDisplay(totalCatCap, hide)} spent · hover any card for details
             </p>
             <h3
               id="wallet-cat-budgets-heading"
               className="text-lg font-semibold text-slate-950 tracking-tight"
             >
-              Category budgets &amp; headroom
+              Category budgets
             </h3>
           </div>
           <button
@@ -911,18 +925,21 @@ export function WalletView({
               row.status === "Over"
                 ? "bg-red-600"
                 : row.status === "Watch"
-                  ? "bg-amber-600"
+                  ? "bg-amber-500"
                   : "bg-teal-600";
-            const isHovered = hoveredCatId === row.budget.id;
+            const isFlipped = hoveredCatId === row.budget.id || pinnedCatId === row.budget.id;
             const dailyAllowanceLeft = Math.round(row.left / Math.max(1, daysLeft));
-            const latestTx = latestExpenseByCat.get(row.budget.id);
+            const catExpenses = expensesByCat.get(row.budget.id) ?? [];
+            const recentCatExpenses = catExpenses.slice(0, 2);
+            const shareOfSpendPct =
+              totalCatSpent > 0 ? Math.round((row.spent / totalCatSpent) * 100) : 0;
             const paceDiff = row.usedPct - monthPacePct;
             const paceLabel =
               row.status === "Over"
                 ? "Over monthly limit"
                 : paceDiff > 12
-                  ? "Heating up vs calendar"
-                  : "Comfortable vs calendar";
+                  ? "Spending fast this month"
+                  : "Right on track";
 
             return (
               <FinHoverPeek
@@ -934,109 +951,172 @@ export function WalletView({
               >
                 <article
                   data-testid={`budget-card-${row.budget.id}`}
-                  data-dynamic-hovered={isHovered ? "true" : "false"}
+                  data-dynamic-hovered={isFlipped ? "true" : "false"}
+                  data-flipped={isFlipped ? "true" : "false"}
                   tabIndex={0}
+                  aria-label={`${row.budget.name} budget card — hover or press Enter to flip details`}
                   onMouseEnter={() => setHoveredCatId(row.budget.id)}
                   onMouseLeave={() => setHoveredCatId((cur) => (cur === row.budget.id ? null : cur))}
                   onFocus={() => setHoveredCatId(row.budget.id)}
                   onBlur={() => setHoveredCatId((cur) => (cur === row.budget.id ? null : cur))}
-                  className={`h-full rounded-2xl border bg-white p-5 space-y-4 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none ${
-                    isHovered
-                      ? "-translate-y-1 border-slate-950/35 shadow-[0_16px_32px_-16px_rgba(15,23,42,0.18)]"
-                      : "border-slate-200 hover:border-slate-300"
+                  onClick={() =>
+                    setPinnedCatId((cur) => (cur === row.budget.id ? null : row.budget.id))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setPinnedCatId((cur) => (cur === row.budget.id ? null : row.budget.id));
+                    }
+                  }}
+                  className={`cat-flip-stage h-[248px] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-2xl ${
+                    isFlipped ? "is-flipped" : ""
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                          isHovered ? "bg-slate-950 text-teal-300" : "bg-slate-100 text-slate-700"
-                        }`}
-                      >
-                        <DashboardGlyph name={row.budget.icon} size={16} />
-                      </span>
-                      <div className="min-w-0">
-                        <h4 className="text-base font-semibold text-slate-950 truncate">
-                          {row.budget.name}
-                        </h4>
-                        <p className="text-xs text-slate-500 font-mono tabular-nums">
-                          Cap {formatMoneyDisplay(row.budget.limit, hide)} ·{" "}
-                          <span
-                            className={`font-sans font-semibold ${
-                              row.status === "Over"
-                                ? "text-red-600"
-                                : row.status === "Watch"
-                                  ? "text-amber-700"
-                                  : "text-teal-700"
-                            }`}
-                          >
-                            {row.status}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-                    <CategoryMiniRing usedPct={row.usedPct} status={row.status} />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    <div>
-                      <div className="text-[11px] text-slate-500">Spent</div>
-                      <div className="font-mono text-base font-semibold text-slate-950 tabular-nums">
-                        <AnimatedMoney value={row.spent} hideBalance={hide} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-slate-500">Left</div>
-                      <div className="font-mono text-base font-semibold text-teal-700 tabular-nums">
-                        <AnimatedMoney value={row.left} hideBalance={hide} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    {/* Dynamic Bar with Today Calendar Pace Needle */}
+                  <div className="cat-flip-inner">
+                    {/* Front Face: At-a-glance Limit & Balance */}
                     <div
-                      className={`relative rounded-full bg-slate-100 overflow-visible transition-all duration-200 ${
-                        isHovered ? "h-2.5" : "h-1.5"
-                      }`}
+                      aria-hidden={isFlipped}
+                      className="cat-flip-face cat-flip-front rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between"
                     >
-                      <div
-                        className={`h-full rounded-full ${barColor} transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
-                        style={{ width: `${barWidth}%` }}
-                      />
-                      <span
-                        title={`Today in cycle (${monthPacePct}%)`}
-                        aria-hidden="true"
-                        style={{ left: `${monthPacePct}%` }}
-                        className={`absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-slate-950 transition-opacity duration-200 ${
-                          isHovered ? "opacity-100" : "opacity-0"
-                        }`}
-                      />
-                    </div>
-
-                    {isHovered ? (
-                      <div
-                        data-testid={`budget-card-dynamic-${row.budget.id}`}
-                        className="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-[11px] space-y-1 animate-fade-in"
-                      >
-                        <div className="flex items-center justify-between gap-2 font-mono tabular-nums">
-                          <span className="text-slate-600">Daily headroom</span>
-                          <strong className="text-slate-950">
-                            {formatMoneyDisplay(dailyAllowanceLeft, hide)}/day
-                          </strong>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="h-9 w-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                            <DashboardGlyph name={row.budget.icon} size={16} />
+                          </span>
+                          <div className="min-w-0">
+                            <h4 className="text-base font-semibold text-slate-950 truncate">
+                              {row.budget.name}
+                            </h4>
+                            <p className="text-xs text-slate-500 font-mono tabular-nums">
+                              Limit {formatMoneyDisplay(row.budget.limit, hide)} ·{" "}
+                              <span
+                                className={`font-sans font-semibold ${
+                                  row.status === "Over"
+                                    ? "text-red-600"
+                                    : row.status === "Watch"
+                                      ? "text-amber-700"
+                                      : "text-teal-700"
+                                }`}
+                              >
+                                {row.status}
+                              </span>
+                            </p>
+                          </div>
                         </div>
-                        <div className="flex items-center justify-between gap-2 text-slate-500">
-                          <span className="font-medium text-teal-700">{paceLabel}</span>
-                          {latestTx && (
-                            <span className="truncate max-w-[140px]">
-                              Last: {latestTx.title}
-                            </span>
-                          )}
+                        <CategoryMiniRing usedPct={row.usedPct} status={row.status} />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <div className="text-[11px] text-slate-500">Spent</div>
+                          <div className="font-mono text-base font-semibold text-slate-950 tabular-nums">
+                            <AnimatedMoney value={row.spent} hideBalance={hide} />
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-slate-500">Left</div>
+                          <div className="font-mono text-base font-semibold text-teal-700 tabular-nums">
+                            <AnimatedMoney value={row.left} hideBalance={hide} />
+                          </div>
                         </div>
                       </div>
-                    ) : (
-                      <p className="text-xs text-slate-500 pt-0.5">{row.headroomMessage}</p>
-                    )}
+
+                      <div className="space-y-2">
+                        <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${barColor} transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
+                            style={{ width: `${barWidth}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-slate-500 truncate">{row.headroomMessage}</p>
+                      </div>
+                    </div>
+
+                    {/* Back Face: Flipped Category Deep Breakdown */}
+                    <div
+                      data-testid={`budget-card-dynamic-${row.budget.id}`}
+                      aria-hidden={!isFlipped}
+                      className="cat-flip-face cat-flip-back rounded-2xl border border-teal-500/35 bg-[#0c1312] text-white p-5 flex flex-col justify-between shadow-[0_18px_36px_-18px_rgba(15,23,42,0.55)]"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="h-8 w-8 rounded-lg bg-[#14e2a8]/15 border border-[#14e2a8]/30 text-[#14e2a8] flex items-center justify-center shrink-0">
+                            <DashboardGlyph name={row.budget.icon} size={15} />
+                          </span>
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-semibold text-white truncate">
+                              {row.budget.name} details
+                            </h4>
+                            <p className="text-[11px] font-mono tabular-nums text-[#8ca09a]">
+                              {row.usedPct}% used · {shareOfSpendPct}% of total spend
+                            </p>
+                          </div>
+                        </div>
+                        <span className="font-mono text-xs font-semibold tabular-nums text-[#14e2a8] shrink-0">
+                          {formatMoneyDisplay(dailyAllowanceLeft, hide)}/day
+                        </span>
+                      </div>
+
+                      {/* Month Pace Gauge */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-medium text-[#14e2a8]">{paceLabel}</span>
+                          <span className="font-mono tabular-nums text-[#8ca09a]">
+                            {daysLeft}d left · {monthPacePct}% of month
+                          </span>
+                        </div>
+                        <div className="relative h-2 rounded-full bg-white/10 overflow-visible">
+                          <div
+                            className={`h-full rounded-full ${
+                              row.status === "Over"
+                                ? "bg-red-400"
+                                : row.status === "Watch"
+                                  ? "bg-amber-400"
+                                  : "bg-[#14e2a8]"
+                            }`}
+                            style={{ width: `${barWidth}%` }}
+                          />
+                          <span
+                            title={`Month progress (${monthPacePct}%)`}
+                            aria-hidden="true"
+                            style={{ left: `${monthPacePct}%` }}
+                            className="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Recent Transactions Inside This Category */}
+                      <div className="pt-2 border-t border-white/10 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-[#8ca09a]">
+                          <span>Recent entries ({catExpenses.length})</span>
+                          <span className="font-mono tabular-nums text-white/85">
+                            Left {formatMoneyDisplay(row.left, hide)}
+                          </span>
+                        </div>
+                        {recentCatExpenses.length === 0 ? (
+                          <p className="text-[11px] text-slate-400">
+                            No expenses logged in {row.budget.name} yet.
+                          </p>
+                        ) : (
+                          <ul className="space-y-1">
+                            {recentCatExpenses.map((tx) => (
+                              <li
+                                key={tx.id}
+                                className="flex items-center justify-between gap-2 text-[11.5px]"
+                              >
+                                <span className="truncate text-slate-200">
+                                  {tx.title}{" "}
+                                  <span className="text-[#798b85]">· {tx.paymentMode}</span>
+                                </span>
+                                <span className="font-mono font-semibold text-white tabular-nums shrink-0">
+                                  {formatMoneyDisplay(tx.amount, hide)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </article>
               </FinHoverPeek>
@@ -1051,7 +1131,7 @@ export function WalletView({
         className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
       >
         <h3 className="text-base font-semibold text-slate-950">
-          {actionMode === "add" ? "Add funds to wallet" : "Move funds between buckets"}
+          {actionMode === "add" ? "Add money to wallet" : "Move money"}
         </h3>
         <div
           className={`grid grid-cols-1 gap-3 ${
@@ -1062,7 +1142,7 @@ export function WalletView({
         >
           {actionMode === "move" && (
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-slate-600">From bucket</span>
+              <span className="text-xs font-medium text-slate-600">From</span>
               <select
                 value={fromBucket}
                 onChange={(e) => setFromBucket(e.target.value as WalletBucket)}
@@ -1078,7 +1158,7 @@ export function WalletView({
           )}
           <label className="block space-y-1">
             <span className="text-xs font-medium text-slate-600">
-              {actionMode === "add" ? "Deposit into" : "To bucket"}
+              {actionMode === "add" ? "Add to" : "To"}
             </span>
             <select
               value={toBucket}
@@ -1112,7 +1192,7 @@ export function WalletView({
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Optional reference"
+              placeholder="Optional note"
               className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
             />
           </label>
@@ -1121,7 +1201,7 @@ export function WalletView({
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap h-[42px]"
             >
-              Confirm deposit
+              Add money
             </button>
           )}
         </div>
@@ -1136,26 +1216,26 @@ export function WalletView({
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap"
             >
-              Transfer funds
+              Move money
             </button>
           </div>
         )}
       </form>
 
-      {/* Wallet Movement History */}
+      {/* Wallet Transfer History */}
       <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-semibold text-slate-950">Wallet history</h3>
-            <p className="text-xs text-slate-500">Most recent 30 movements</p>
+            <p className="text-xs text-slate-500">Last 30 transfers</p>
           </div>
           <span className="font-mono text-xs text-slate-400 tabular-nums">
-            {state.movements.length} recorded
+            {state.movements.length} saved
           </span>
         </div>
         {state.movements.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">
-            No movements yet. Add funds or contribute to a goal to start your history.
+            No transfers yet. Add money or save for a goal to see your history.
           </div>
         ) : (
           <ul className="divide-y divide-slate-100">
@@ -1266,7 +1346,7 @@ export function GoalsView({
     }
     onCreateGoal({
       title: title.trim(),
-      subtitle: subtitle.trim() || "Personal savings vault",
+      subtitle: subtitle.trim() || "Personal savings goal",
       target: num,
       targetDate: targetDate || "",
     });
@@ -1289,13 +1369,13 @@ export function GoalsView({
         <div>
           {hideHeader ? (
             <>
-              <p className="text-[11px] font-medium text-slate-500">Savings &amp; trade-offs</p>
-              <h3 className="text-lg font-semibold text-slate-950 tracking-tight">Goals &amp; vaults</h3>
+              <p className="text-[11px] font-medium text-slate-500">Your targets</p>
+              <h3 className="text-lg font-semibold text-slate-950 tracking-tight">Savings Goals</h3>
             </>
           ) : (
             <>
-              <p className="text-xs font-medium text-slate-500">Plan your future &amp; trade-offs</p>
-              <h2 className="text-2xl font-semibold text-slate-950 tracking-tight">Goals &amp; vaults</h2>
+              <p className="text-xs font-medium text-slate-500">Plan your future</p>
+              <h2 className="text-2xl font-semibold text-slate-950 tracking-tight">Savings Goals</h2>
             </>
           )}
         </div>
@@ -1304,15 +1384,15 @@ export function GoalsView({
             type="button"
             onClick={onGenerateAI}
             disabled={aiLoading}
-            aria-label="Check goal pace with FIN"
+            aria-label="Check goal tips with FIN"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 hover:border-slate-950 disabled:opacity-50 whitespace-nowrap"
           >
             {aiLoading ? (
-              <FinOrb size={18} variant="obsidian" speaking label="FIN checking pace" />
+              <FinOrb size={18} variant="obsidian" speaking label="FIN checking goals" />
             ) : (
               <FinLogo size={18} label="FIN logo" />
             )}
-            <span>{aiLoading ? "FIN checking..." : "FIN Pace"}</span>
+            <span>{aiLoading ? "FIN checking..." : "FIN Tips"}</span>
           </button>
           <button
             type="button"
@@ -1324,12 +1404,12 @@ export function GoalsView({
         </div>
       </div>
 
-      {/* Micro-element: Aggregate Goal Funding Progress Strip */}
+      {/* Micro-element: Overall Goal Progress Strip */}
       {state.goals.length > 0 && (
         <section className="rounded-2xl border border-slate-200 bg-white px-6 py-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-slate-700">
-              Combined vault progress · {fundedVaults}/{state.goals.length} funded
+              Overall goal progress · {fundedVaults}/{state.goals.length} reached
             </span>
             <span className="font-mono tabular-nums text-slate-600">
               <strong className="text-slate-950">
@@ -1533,19 +1613,19 @@ export function GoalsView({
         </>
       )}
 
-      {/* Signature 5-Second Choice Check */}
+      {/* Quick Purchase Check */}
       {showChoice && (
-        <FinHoverPeek targetId="card-choice-check" targetTitle="5-second choice check">
+        <FinHoverPeek targetId="card-choice-check" targetTitle="Check before you buy">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-xs font-medium text-slate-500">Before you tap pay</p>
+            <p className="text-xs font-medium text-slate-500">Before you buy</p>
             <h3 className="text-lg font-semibold text-slate-950 tracking-tight">
-              5-second <em className="editorial-serif text-xl font-normal">choice check</em>
+              Check <em className="editorial-serif text-xl font-normal">before you buy</em>
             </h3>
           </div>
           <span className="font-mono text-xs text-slate-500 tabular-nums">
-            Current room: <strong className="text-slate-950">{formatMoneyDisplay(overview.totalBalance, hide)}</strong>
+            Available balance: <strong className="text-slate-950">{formatMoneyDisplay(overview.totalBalance, hide)}</strong>
           </span>
         </div>
 
@@ -1606,8 +1686,8 @@ export function GoalsView({
           {(
             [
               { id: "now", label: `Pay now (${formatINR(numericChoiceCost)})` },
-              { id: "split", label: `Pace 3 mo (${formatINR(Math.round(numericChoiceCost / 3))}/mo)` },
-              { id: "wait", label: "Wait 15d (₹0)" },
+              { id: "split", label: `3 months (${formatINR(Math.round(numericChoiceCost / 3))}/mo)` },
+              { id: "wait", label: "Wait 15 days (₹0)" },
             ] as const
           ).map((opt) => (
             <button
@@ -1629,7 +1709,7 @@ export function GoalsView({
         <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-xs text-slate-500">Breathing room after choice</div>
+              <div className="text-xs text-slate-500">Balance left after buying</div>
               <div className="font-mono text-xl font-semibold text-slate-950 tabular-nums">
                 <AnimatedMoney value={choiceImpact.remainingAfterChoice} hideBalance={hide} durationMs={320} />
               </div>
@@ -1757,11 +1837,11 @@ export function InvestmentsView({
         )}
       </div>
 
-      {/* Allocation Card */}
+      {/* Invest Money Card */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-5 space-y-2">
           <div className="text-xs text-slate-500">
-            Current investment allocation · {hasPin ? "PIN protected" : "No PIN set"}
+            Total invested · {hasPin ? "PIN protected" : "No PIN set"}
           </div>
           <div className="font-mono text-3xl font-semibold text-slate-950 tabular-nums">
             <AnimatedMoney value={state.wallet.investment} hideBalance={hide} />
@@ -1778,7 +1858,7 @@ export function InvestmentsView({
               onClick={onOpenPinSetup}
               className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900"
             >
-              <Lock size={12} /> Set Wallet PIN to secure allocations
+              <Lock size={12} /> Set a PIN to protect your money
             </button>
           )}
         </div>
@@ -1812,14 +1892,14 @@ export function InvestmentsView({
                 setAllocAmount(e.target.value);
                 setAllocError("");
               }}
-              aria-label="Investment allocation amount in rupees"
+              aria-label="Amount to invest in rupees"
               className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono tabular-nums"
             />
             <button
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap"
             >
-              Allocate to investment
+              Move to investments
             </button>
           </div>
           {allocError && (
@@ -1830,22 +1910,22 @@ export function InvestmentsView({
         </form>
       </section>
 
-      {/* Interactive SIP Simulator */}
-      <FinHoverPeek targetId="card-sip-simulator" targetTitle="SIP simulator">
+      {/* Interactive SIP Calculator */}
+      <FinHoverPeek targetId="card-sip-simulator" targetTitle="SIP calculator">
         <section className="rounded-2xl border border-slate-200 bg-white p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-5">
           <div>
-            <p className="text-xs font-medium text-teal-700">SIP simulator</p>
-            <h3 className="text-lg font-semibold text-slate-950">Project your future</h3>
+            <p className="text-xs font-medium text-teal-700">SIP calculator</p>
+            <h3 className="text-lg font-semibold text-slate-950">See future growth</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Model lumpsum + monthly SIP at expected return rate, compounded monthly.
+              See how a one-time amount plus monthly SIP grows over time.
             </p>
           </div>
 
           <div className="space-y-4">
             <label className="block space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span className="font-medium text-slate-700">Lumpsum (one-time)</span>
+                <span className="font-medium text-slate-700">One-time amount</span>
                 <span className="font-mono font-semibold text-slate-950 tabular-nums">
                   {formatINR(lumpsum)}
                 </span>
@@ -1974,9 +2054,9 @@ export function InvestmentsView({
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-500">
-                <span>{investedSharePct}% capital</span>
+                <span>{investedSharePct}% invested</span>
                 <span className="text-teal-700 font-semibold">
-                  {gainSharePct}% compounding · ~{formatMoneyDisplay(avgGainPerYear, hide)}/yr
+                  {gainSharePct}% growth · ~{formatMoneyDisplay(avgGainPerYear, hide)}/yr
                 </span>
               </div>
             </div>
@@ -2012,10 +2092,10 @@ export function InvestmentsView({
           </div>
 
           <p className="text-xs text-slate-600 leading-relaxed">
-            At {annualReturnPct}% annualised over {years}Y, a monthly SIP of {formatINR(monthlySip)}
-            {lumpsum > 0 ? ` + ${formatINR(lumpsum)} lumpsum` : ""} grows to{" "}
+            At {annualReturnPct}% per year over {years}Y, a monthly SIP of {formatINR(monthlySip)}
+            {lumpsum > 0 ? ` + ${formatINR(lumpsum)} one-time` : ""} grows to{" "}
             <strong className="text-slate-950">{formatINR(projection.finalValue)}</strong> (
-            {projection.multiplier.toFixed(2)}x on capital invested).
+            {projection.multiplier.toFixed(2)}x on your money).
           </p>
         </div>
       </section>
@@ -2296,9 +2376,9 @@ export function FinancesView({
         >
           {(
             [
-              { id: "goals", label: "Goal Vaults" },
+              { id: "goals", label: "Savings Goals" },
               { id: "choice", label: "Before You Buy" },
-              { id: "sip", label: "SIP & Wealth" },
+              { id: "sip", label: "Investments" },
             ] as const
           ).map((item) => {
             const active = section === item.id;
@@ -2335,13 +2415,13 @@ export function FinancesView({
           }`}
         >
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
-            <span>Goal vaults ({state.goals.length})</span>
+            <span>Savings Goals ({state.goals.length})</span>
             <span className="font-mono text-teal-700">Step 01</span>
           </div>
           <div className="mt-1 font-mono text-2xl font-semibold text-teal-800 tabular-nums">
             <AnimatedMoney value={goalsSaved} hideBalance={hide} />
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">Target pots &amp; top-ups</div>
+          <div className="mt-0.5 text-[11px] text-slate-500">Targets &amp; savings</div>
         </button>
 
         <button
@@ -2354,13 +2434,13 @@ export function FinancesView({
           }`}
         >
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
-            <span>Before you buy room</span>
+            <span>Available balance</span>
             <span className="font-mono text-slate-600">Step 02</span>
           </div>
           <div className="mt-1 font-mono text-2xl font-semibold text-slate-950 tabular-nums">
             <AnimatedMoney value={overview.totalBalance} hideBalance={hide} />
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">5-second purchase check</div>
+          <div className="mt-0.5 text-[11px] text-slate-500">Check before buying</div>
         </button>
 
         <button
@@ -2373,14 +2453,14 @@ export function FinancesView({
           }`}
         >
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
-            <span>Invested corpus</span>
+            <span>Total invested</span>
             <span className="font-mono text-slate-600">Step 03</span>
           </div>
           <div className="mt-1 font-mono text-2xl font-semibold text-slate-950 tabular-nums">
             <AnimatedMoney value={investedTotal} hideBalance={hide} />
           </div>
           <div className="mt-0.5 text-[11px] text-slate-500">
-            Combined wealth: {formatMoneyDisplay(combinedWealth, hide)}
+            Total saved + invested: {formatMoneyDisplay(combinedWealth, hide)}
           </div>
         </button>
       </section>
@@ -2479,7 +2559,7 @@ export function ProfileView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-slate-500">Your financial identity</p>
+          <p className="text-xs font-medium text-slate-500">Your account</p>
           <h2 className="text-2xl font-semibold text-slate-950 tracking-tight">Profile &amp; security</h2>
         </div>
         {onReplayOnboarding && (
@@ -2489,7 +2569,7 @@ export function ProfileView({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-slate-950 hover:text-slate-950 transition-colors"
           >
             <RotateCcw size={13} className="text-teal-700" />
-            Replay onboarding
+            Replay intro
           </button>
         )}
       </div>
@@ -2501,7 +2581,7 @@ export function ProfileView({
           <div>
             <h3 className="text-lg font-semibold text-slate-950">{state.profile.displayName}</h3>
             <p className="text-xs text-slate-500">
-              {cloudUser?.email || state.profile.email} · {state.profile.profession} · IQ {iq.score}/100 ·{" "}
+              {cloudUser?.email || state.profile.email} · {state.profile.profession} · Score {iq.score}/100 ·{" "}
               Streak {state.profile.currentStreak}d
             </p>
           </div>
@@ -2554,7 +2634,7 @@ export function ProfileView({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-slate-600">Campus / location</span>
+              <span className="text-xs font-medium text-slate-600">City / college</span>
               <input
                 type="text"
                 value={state.profile.campus}
@@ -2563,7 +2643,7 @@ export function ProfileView({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-slate-600">Monthly allowance (₹)</span>
+              <span className="text-xs font-medium text-slate-600">Monthly budget (₹)</span>
               <input
                 type="number"
                 min={1000}
@@ -2577,7 +2657,7 @@ export function ProfileView({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-slate-600">Allowance reset day</span>
+              <span className="text-xs font-medium text-slate-600">Monthly reset date</span>
               <select
                 value={state.profile.resetDay}
                 onChange={(e) => onUpdateProfile({ resetDay: Number(e.target.value) })}
@@ -2769,7 +2849,7 @@ export function ProfileView({
                   );
                 })}
               </div>
-              <span className="font-mono text-[11px] text-slate-400">14d cadence</span>
+              <span className="font-mono text-[11px] text-slate-400">Last 14 days</span>
             </div>
           </div>
 

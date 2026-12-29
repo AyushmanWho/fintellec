@@ -4,11 +4,11 @@ import { FINTELLEC_TERMS_CLAUSES, TERMS_METADATA } from "../lib/appShowcaseData"
 const privacy = [
   {
     title: "Information you enter",
-    body: "Simulations, monthly pools, and entries you log on Fintellec can be explored locally in your browser or synced cleanly when you choose to sign in with Google.",
+    body: "Budgets, savings, and expenses you enter on Fintellec can be explored locally in your browser or synced cleanly when you choose to sign in with Google.",
   },
   {
     title: "Browser storage",
-    body: "The site uses session storage to remember introductory animation preferences and local storage to preserve your working student ledger between refreshes.",
+    body: "The site uses session storage to remember intro animations and local storage to keep your saved budgets and expenses between page refreshes.",
   },
   {
     title: "Resources loaded from other services",
@@ -16,7 +16,7 @@ const privacy = [
   },
   {
     title: "Cloud account features",
-    body: "When you sign in with Google, Fintellec stores only your ledger, goal vaults, and budget preferences inside your isolated Firebase workspace—no bank passwords are ever requested.",
+    body: "When you sign in with Google, Fintellec stores only your expenses, savings goals, and budget settings inside your private account—no bank passwords are ever requested.",
   },
   {
     title: "Questions & data requests",
@@ -38,8 +38,8 @@ export function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
         <h1>{isTerms ? "Terms & Conditions" : "Privacy Policy"}</h1>
         <p>
           {isTerms
-            ? "Eligibility, security rules, and service scope governing the Fintellec Financial Decision Intelligence Network."
-            : "A plain-language overview of how Fintellec handles your simulation inputs and optional cloud workspace."}
+            ? "Simple rules, safety info, and what is covered when you use the Fintellec money app."
+            : "A plain-language overview of how Fintellec handles your saved budgets and optional cloud account."}
         </p>
       </header>
       <div className="legal-layout">

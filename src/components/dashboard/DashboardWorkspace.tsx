@@ -71,6 +71,7 @@ import {
   AddExpenseModal,
   AskFintellecDrawer,
   FinancialIQModal,
+  PinCodeInput,
   QuickSearchModal,
   WalletPinModal,
   type ChatTurn,
@@ -362,9 +363,9 @@ function DashboardWorkspaceInner() {
     error: string;
   }>({
     tag: "SAVINGS ON TRACK",
-    headline: "Healthy savings ratio this month — keep your daily pace steady.",
+    headline: "Good savings this month — keep your spending steady.",
     tips: [
-      "Click FIN to get tailored recommendations from your live rupee ledger.",
+      "Click FIN to get simple money tips from your saved data.",
     ],
     loading: false,
     error: "",
@@ -706,7 +707,7 @@ function DashboardWorkspaceInner() {
       amount: payload.amount,
       categoryName: catName,
     };
-    showToast(`Logged ${formatINR(newExp.amount)} (${newExp.title}) via ${newExp.paymentMode}`, prevSnapshot);
+    showToast(`Added ${formatINR(newExp.amount)} (${newExp.title}) via ${newExp.paymentMode}`, prevSnapshot);
   };
 
   const handleDeleteExpense = (id: string) => {
@@ -782,7 +783,7 @@ function DashboardWorkspaceInner() {
     }
     pendingFinActionRef.current = {
       type: "update_allowance",
-      label: "Allowance & income settings",
+      label: "Monthly budget & income settings",
       amount: patch.monthlyPool ?? patch.extraIncome,
     };
   };
@@ -893,7 +894,7 @@ function DashboardWorkspaceInner() {
       amount: payload.amount,
       paymentMode: "UPI",
       date: toISODate(),
-      notes: "Logged from 5-second choice check",
+      notes: "Added from Before You Buy",
     });
     pendingFinActionRef.current = {
       type: "choice_check",
@@ -997,13 +998,13 @@ function DashboardWorkspaceInner() {
     if (isDemoMode) {
       setIsDemoMode(false);
       setDemoState(null);
-      pendingFinActionRef.current = { type: "toggle_demo", label: "Switched back to your live ledger" };
-      showToast("Returned to your real ledger");
+      pendingFinActionRef.current = { type: "toggle_demo", label: "Switched back to your real account" };
+      showToast("Back to your real account");
     } else {
       setDemoState(buildDemoDashboardState(realState));
       setIsDemoMode(true);
-      pendingFinActionRef.current = { type: "toggle_demo", label: "Previewing 6-week sample ledger" };
-      showToast("Sample data active — real expenses untouched");
+      pendingFinActionRef.current = { type: "toggle_demo", label: "Previewing sample data" };
+      showToast("Using sample data — your real expenses stay safe");
     }
   };
 
@@ -1101,21 +1102,17 @@ function DashboardWorkspaceInner() {
                 setAppLockErr("Incorrect PIN. Try again.");
               }
             }}
-            className="space-y-3"
+            className="space-y-4"
           >
-            <input
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              autoFocus
+            <PinCodeInput
+              id="app-lock-pin-input"
               value={appLockPin}
-              onChange={(e) => {
-                setAppLockPin(e.target.value.replace(/\D/g, "").slice(0, 4));
+              autoFocus
+              ariaLabel="Enter 4-digit PIN to unlock dashboard"
+              onChange={(next) => {
+                setAppLockPin(next);
                 setAppLockErr("");
               }}
-              placeholder="••••"
-              aria-label="Enter 4-digit PIN to unlock dashboard"
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em]"
             />
             {appLockErr && (
               <p className="text-xs text-red-600" role="alert">
@@ -1124,7 +1121,7 @@ function DashboardWorkspaceInner() {
             )}
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800"
+              className="w-full h-[48px] rounded-[12px] bg-[#0B1115] text-white text-[14.5px] font-semibold tracking-tight hover:bg-[#172026] active:scale-[0.99] transition-all"
             >
               Unlock dashboard
             </button>
@@ -1187,7 +1184,7 @@ function DashboardWorkspaceInner() {
                 onClick={() => setIqOpen(true)}
                 className="font-mono font-semibold text-teal-700 hover:text-teal-900 underline-offset-2 hover:underline tabular-nums"
               >
-                IQ <AnimatedInt value={iq.score} />/100
+                Score <AnimatedInt value={iq.score} />/100
               </button>
             </div>
             <h1 className="text-2xl sm:text-3xl font-semibold text-slate-950 tracking-[-0.015em] leading-snug">
@@ -1677,7 +1674,7 @@ function DashboardWorkspaceInner() {
           if (!isDemoMode && cloudUser) {
             void cloudUpdateProfileAction(cloudUser.uid, { walletPinHash: hashed }).catch(() => {});
           }
-          showToast("4-digit Wallet PIN saved — Fortress badge unlocked");
+          showToast("4-digit Wallet PIN saved — PIN Lock badge unlocked");
           return null;
         }}
       />

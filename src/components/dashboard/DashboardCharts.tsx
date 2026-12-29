@@ -98,20 +98,13 @@ export function CashflowChart({
     <div className="space-y-4">
       {/* Interactive Window Controls & Live Month Readout */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-[#0b0e0d]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-3.5 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+            <span className="h-2.5 w-2.5 rounded-xs bg-[#0f172a]" aria-hidden="true" />
             Spend
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className={`h-2.5 w-2.5 rounded-xs ${
-                chartMode === "bars"
-                  ? "bg-white border-[1.5px] border-[#0b0e0d]"
-                  : "bg-teal-600"
-              }`}
-              aria-hidden="true"
-            />
+          <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+            <span className="h-2.5 w-2.5 rounded-xs bg-[#0d9488]" aria-hidden="true" />
             Save
           </span>
           <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-400">
@@ -182,7 +175,7 @@ export function CashflowChart({
           </div>
         </div>
         <div>
-          <div className="text-[11px] text-slate-500">Window rate</div>
+          <div className="text-[11px] text-slate-500">Total saved</div>
           <div className="font-mono font-semibold text-slate-950 tabular-nums mt-0.5">
             <AnimatedInt value={windowSaveRate} suffix="% saved" durationMs={320} />
           </div>
@@ -192,7 +185,7 @@ export function CashflowChart({
             <div className="text-[11px] text-slate-500">
               {active.label} ·{" "}
               <span className="font-mono font-semibold text-teal-700 tabular-nums">
-                {activeSavePct}% kept
+                {activeSavePct}% saved
               </span>
             </div>
             <div className="font-mono text-[11px] font-semibold text-slate-950 tabular-nums mt-0.5 truncate">
@@ -215,12 +208,12 @@ export function CashflowChart({
       >
         <defs>
           <linearGradient id="cashSpendBar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0b0e0d" />
-            <stop offset="100%" stopColor="#1f2423" />
+            <stop offset="0%" stopColor="#0f172a" />
+            <stop offset="100%" stopColor="#334155" />
           </linearGradient>
           <linearGradient id="cashSaveBar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#f4f4f5" />
+            <stop offset="0%" stopColor="#0d9488" />
+            <stop offset="100%" stopColor="#14b8a6" />
           </linearGradient>
           <linearGradient id="cashSaveArea" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#0d9488" stopOpacity="0.24" />
@@ -243,7 +236,7 @@ export function CashflowChart({
                 x2={w - padR}
                 y1={y}
                 y2={y}
-                stroke={ratio === 0 ? "rgba(15,23,42,0.14)" : "rgba(15,23,42,0.06)"}
+                stroke={ratio === 0 ? "rgba(15,23,42,0.16)" : "rgba(15,23,42,0.06)"}
                 strokeDasharray={ratio === 0 ? undefined : "3 3"}
               />
               <text
@@ -282,7 +275,7 @@ export function CashflowChart({
         )}
 
         <g key={`${range}-${chartMode}`}>
-          {chartMode === "trend" ? (
+          {chartMode === "trend" && (
             <>
               {saveAreaPath && (
                 <path d={saveAreaPath} fill="url(#cashSaveArea)" className="dash-area-fade" />
@@ -315,31 +308,24 @@ export function CashflowChart({
                 </>
               )}
             </>
-          ) : (
-            visibleData.length > 1 && (
-              <polyline
-                fill="none"
-                stroke="#0b0e0d"
-                strokeOpacity={0.32}
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                pathLength={1}
-                points={saveLinePoints}
-                className="pointer-events-none dash-line-draw"
-              />
-            )
           )}
 
           {/* Interactive Month Columns */}
           {visibleData.map((d, idx) => {
             const cx = toX(idx);
-            const spendH = (d.spend / maxVal) * plotH;
-            const saveH = (d.save / maxVal) * plotH;
+            const spendH = d.spend > 0 ? Math.max(4, (d.spend / maxVal) * plotH) : 2;
+            const saveH = d.save > 0 ? Math.max(4, (d.save / maxVal) * plotH) : 2;
+            const spendTop = padT + plotH - spendH;
+            const saveTop = padT + plotH - saveH;
             const saveY = toY(d.save);
             const spendY = toY(d.spend);
             const isFocused = activeIndex === idx;
             const isHovered = safeHover === idx;
+            const hasValues = d.spend > 0 || d.save > 0;
+            const gap = 2;
+            const spendX = cx - barW - gap / 2;
+            const saveX = cx + gap / 2;
+
             return (
               <g
                 key={d.monthKey}
@@ -353,7 +339,7 @@ export function CashflowChart({
                   y={padT}
                   width={step * 0.9}
                   height={plotH}
-                  fill={isHovered ? "rgba(15,23,42,0.04)" : "transparent"}
+                  fill={isHovered ? "rgba(15,23,42,0.035)" : "transparent"}
                   rx={6}
                 />
 
@@ -363,7 +349,7 @@ export function CashflowChart({
                     x2={cx}
                     y1={padT}
                     y2={padT + plotH}
-                    stroke={chartMode === "bars" ? "rgba(11,14,13,0.18)" : "rgba(13,148,136,0.22)"}
+                    stroke={chartMode === "bars" ? "rgba(15,23,42,0.14)" : "rgba(13,148,136,0.22)"}
                     strokeWidth="1"
                     strokeDasharray="2 2"
                     className="pointer-events-none"
@@ -373,48 +359,61 @@ export function CashflowChart({
                 {chartMode === "bars" ? (
                   <>
                     <rect
-                      x={cx - barW - 2}
-                      y={padT + plotH - Math.max(3, spendH)}
+                      x={spendX}
+                      y={spendTop}
                       width={barW}
-                      height={Math.max(3, spendH)}
-                      rx={4}
+                      height={spendH}
+                      rx={d.spend > 0 ? 4 : 1}
                       fill={
                         d.spend === 0
-                          ? "#e4e4e7"
+                          ? "#cbd5e1"
                           : isHovered
-                            ? "#000000"
+                            ? "#020617"
                             : "url(#cashSpendBar)"
                       }
                       style={{ animationDelay: `${idx * 22}ms` }}
                       className="dash-bar-grow dash-bar-morph"
                     />
                     <rect
-                      x={cx + 2}
-                      y={padT + plotH - Math.max(3, saveH)}
+                      x={saveX}
+                      y={saveTop}
                       width={barW}
-                      height={Math.max(3, saveH)}
-                      rx={4}
+                      height={saveH}
+                      rx={d.save > 0 ? 4 : 1}
                       fill={
                         d.save === 0
-                          ? "#f4f4f5"
+                          ? "#cbd5e1"
                           : isHovered
-                            ? "#f4f4f5"
+                            ? "#0f766e"
                             : "url(#cashSaveBar)"
                       }
-                      stroke={d.save === 0 ? "#d4d4d8" : "#0b0e0d"}
-                      strokeWidth={isHovered ? 1.9 : 1.5}
                       style={{ animationDelay: `${idx * 22 + 40}ms` }}
                       className="dash-bar-grow dash-bar-morph"
                     />
-                    <circle
-                      cx={cx}
-                      cy={saveY}
-                      r={isFocused ? 3.5 : 2.2}
-                      fill={isFocused ? "#0b0e0d" : "#ffffff"}
-                      stroke="#0b0e0d"
-                      strokeWidth="1.6"
-                      className="pointer-events-none"
-                    />
+                    {isFocused && !hideBalance && hasValues && (
+                      <>
+                        {d.spend > 0 && (
+                          <text
+                            x={spendX + barW / 2}
+                            y={Math.max(12, spendTop - 6)}
+                            textAnchor="middle"
+                            className="fill-slate-900 font-mono text-[9.5px] font-bold pointer-events-none tabular-nums"
+                          >
+                            {shortINR(d.spend)}
+                          </text>
+                        )}
+                        {d.save > 0 && (
+                          <text
+                            x={saveX + barW / 2}
+                            y={Math.max(12, saveTop - 6)}
+                            textAnchor="middle"
+                            className="fill-teal-700 font-mono text-[9.5px] font-bold pointer-events-none tabular-nums"
+                          >
+                            {shortINR(d.save)}
+                          </text>
+                        )}
+                      </>
+                    )}
                   </>
                 ) : (
                   <>
@@ -422,33 +421,31 @@ export function CashflowChart({
                       cx={cx}
                       cy={saveY}
                       r={isFocused ? 4.5 : 2.8}
-                      fill="#ffffff"
-                      stroke="#0d9488"
-                      strokeWidth="2"
+                      fill="#0d9488"
+                      stroke="#ffffff"
+                      strokeWidth="1.5"
                       className="pointer-events-none"
                     />
                     <circle
                       cx={cx}
                       cy={spendY}
                       r={isFocused ? 4 : 2.6}
-                      fill="#ffffff"
-                      stroke="#0f172a"
-                      strokeWidth="1.8"
+                      fill="#0f172a"
+                      stroke="#ffffff"
+                      strokeWidth="1.5"
                       className="pointer-events-none"
                     />
+                    {isFocused && !hideBalance && hasValues && (
+                      <text
+                        x={cx}
+                        y={Math.max(12, Math.min(saveY, spendY) - 9)}
+                        textAnchor="middle"
+                        className="fill-teal-700 font-mono text-[9.5px] font-bold pointer-events-none tabular-nums"
+                      >
+                        {shortINR(d.save)}
+                      </text>
+                    )}
                   </>
-                )}
-
-                {/* Crisp Inline Value Label on Focused Month */}
-                {isFocused && !hideBalance && (
-                  <text
-                    x={cx}
-                    y={Math.max(12, Math.min(saveY, spendY) - 8)}
-                    textAnchor="middle"
-                    className="fill-slate-900 font-mono text-[9.5px] font-semibold pointer-events-none"
-                  >
-                    {shortINR(d.save)}
-                  </text>
                 )}
 
                 <text
@@ -539,15 +536,15 @@ export function BudgetHealthRing({
         </div>
       </div>
       <p className="mt-2 text-center text-xs text-slate-600 leading-relaxed">
-        Used{" "}
+        Spent{" "}
         <strong className="font-mono tabular-nums text-slate-900">
           <AnimatedMoney value={spent} hideBalance={hideBalance} />
         </strong>{" "}
-        of{" "}
+        out of{" "}
         <strong className="font-mono tabular-nums text-slate-900">
           <AnimatedMoney value={limit} hideBalance={hideBalance} />
         </strong>{" "}
-        monthly cap.
+        budget.
       </p>
     </div>
   );
@@ -603,7 +600,7 @@ export function AnalyticsTrendChart({
               </span>
             </>
           ) : (
-            "No expenses logged in this time window."
+            "No expenses added for this period."
           )}
         </div>
         {active && (
@@ -681,13 +678,11 @@ export function AnalyticsTrendChart({
                 />
                 <rect
                   x={cx - barW / 2}
-                  y={barTop}
+                  y={s.amount === 0 ? padT + plotH - 2 : barTop}
                   width={barW}
-                  height={Math.max(3, barH)}
-                  rx={4}
-                  fill={s.amount === 0 ? "#e4e4e7" : isHovered ? "#ffffff" : "#0b0e0d"}
-                  stroke={isHovered && s.amount > 0 ? "#0b0e0d" : "none"}
-                  strokeWidth={isHovered && s.amount > 0 ? 1.75 : 0}
+                  height={s.amount === 0 ? 2 : Math.max(4, barH)}
+                  rx={s.amount === 0 ? 1 : 4}
+                  fill={s.amount === 0 ? "#cbd5e1" : isHovered ? "#0d9488" : isPeak ? "#0f172a" : "#1e293b"}
                   style={{ animationDelay: `${Math.min(idx * 20, 260)}ms` }}
                   className="dash-bar-grow dash-bar-morph"
                 />
@@ -732,7 +727,7 @@ export function CategoryShareDonut({
   if (shares.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center text-sm text-slate-500">
-        No expenses recorded for this window yet.
+        No expenses added for this period yet.
       </div>
     );
   }
@@ -912,12 +907,12 @@ export function SixMonthComparisonChart({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-4 text-xs text-slate-600">
         <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-[#0b0e0d]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+            <span className="h-2.5 w-2.5 rounded-xs bg-[#0f172a]" aria-hidden="true" />
             Spend
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-white border-[1.5px] border-[#0b0e0d]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+            <span className="h-2.5 w-2.5 rounded-xs bg-[#0d9488]" aria-hidden="true" />
             Save
           </span>
         </div>
@@ -936,23 +931,21 @@ export function SixMonthComparisonChart({
         </div>
         <div className="relative grid grid-cols-6 gap-3 items-end h-44">
           {data.map((m) => {
-            const spendPct = m.spend > 0 ? Math.max(6, Math.round((m.spend / maxVal) * 100)) : 3;
-            const savePct = m.save > 0 ? Math.max(6, Math.round((m.save / maxVal) * 100)) : 3;
+            const spendPct = m.spend > 0 ? Math.max(6, Math.round((m.spend / maxVal) * 100)) : 2;
+            const savePct = m.save > 0 ? Math.max(6, Math.round((m.save / maxVal) * 100)) : 2;
             return (
               <div key={m.monthKey} className="flex flex-col items-center gap-2 h-full justify-end">
-                <div className="flex items-end gap-1.5 h-32 w-full justify-center">
+                <div className="flex items-end gap-1 h-32 w-full justify-center">
                   <div
                     className={`w-3.5 rounded-t transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      m.spend > 0 ? "bg-[#0b0e0d]" : "bg-zinc-200"
+                      m.spend > 0 ? "bg-[#0f172a]" : "bg-slate-200"
                     }`}
                     style={{ height: `${spendPct}%` }}
                     title={`${m.label} Spend: ${formatINR(m.spend)}`}
                   />
                   <div
                     className={`w-3.5 rounded-t transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      m.save > 0
-                        ? "bg-white border-[1.5px] border-[#0b0e0d]"
-                        : "bg-zinc-100 border border-zinc-300"
+                      m.save > 0 ? "bg-[#0d9488]" : "bg-slate-200"
                     }`}
                     style={{ height: `${savePct}%` }}
                     title={`${m.label} Save: ${formatINR(m.save)}`}
@@ -987,17 +980,17 @@ export function SpentVsBudgetBars({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between text-[11px] text-slate-500">
-        <span>Category spend vs monthly cap</span>
-        <span className="tabular-nums font-medium">Today pace mark: {monthPacePct}% of month</span>
+        <span>Spent vs. budget limit</span>
+        <span className="tabular-nums font-medium">Month progress: {monthPacePct}% done</span>
       </div>
       {rows.map((row) => {
         const widthPct = Math.min(100, row.usedPct);
         const barColor =
           row.status === "Over"
-            ? "bg-[#0b0e0d]"
+            ? "bg-red-600"
             : row.status === "Watch"
-              ? "bg-zinc-600"
-              : "bg-zinc-900";
+              ? "bg-amber-500"
+              : "bg-teal-600";
         return (
           <div key={row.budget.id} className="space-y-1.5">
             <div className="flex items-center justify-between gap-3 text-sm">
@@ -1015,14 +1008,14 @@ export function SpentVsBudgetBars({
                 / <AnimatedMoney value={row.budget.limit} hideBalance={hideBalance} />
               </span>
             </div>
-            <div className="relative h-2.5 w-full rounded-full bg-white border border-zinc-300 overflow-hidden">
+            <div className="relative h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
               <div
                 className={`h-full rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
                 style={{ width: `${widthPct}%` }}
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 bottom-0 w-px bg-zinc-400"
+                className="pointer-events-none absolute top-0 bottom-0 w-px bg-slate-900/45"
                 style={{ left: `${monthPacePct}%` }}
               />
             </div>
@@ -1317,10 +1310,10 @@ export function PillarMiniSignature({
         const pct = Math.max(18, Math.min(100, Math.round(val)));
         const tone =
           val >= 75
-            ? "bg-[#0b0e0d]"
+            ? "bg-[#0f172a]"
             : val >= 50
-              ? "bg-zinc-500"
-              : "bg-white border-[1.5px] border-[#0b0e0d]";
+              ? "bg-[#0d9488]"
+              : "bg-amber-500";
         return (
           <div
             key={idx}
@@ -1360,7 +1353,7 @@ export function WeeklyPulseBars({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
-          <p className="text-xs text-slate-500">7-day daily rhythm</p>
+          <p className="text-xs text-slate-500">Daily spending</p>
           <h3 className="text-base font-semibold text-slate-950">
             Last 7 days ({hideBalance ? "••••" : shortINR(total7)} total)
           </h3>
@@ -1371,8 +1364,11 @@ export function WeeklyPulseBars({
       </div>
       <div className="grid grid-cols-7 gap-2 items-end h-32 pt-2">
         {points.map((p, idx) => {
-          const heightPct = p.amount === 0 ? 10 : Math.max(18, Math.round((p.amount / maxVal) * 100));
-          const isPeak = p.amount > 0 && p.iso === peakPoint.iso;
+          const hasSpend = p.amount > 0;
+          const heightStyle = hasSpend
+            ? `${Math.max(14, Math.round((p.amount / maxVal) * 100))}%`
+            : "3px";
+          const isPeak = hasSpend && p.iso === peakPoint.iso;
           const isHovered = activeIdx === idx;
           return (
             <button
@@ -1382,29 +1378,39 @@ export function WeeklyPulseBars({
               onMouseLeave={() => setActiveIdx(null)}
               onClick={() => setActiveIdx(idx)}
               aria-label={`${p.dayLabel} (${p.iso}): ${formatMoneyDisplay(p.amount, hideBalance)}`}
-              className="flex flex-col items-center gap-1.5 h-full justify-end group"
+              className="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer"
             >
-              <span className="text-[10px] font-medium text-slate-500 tabular-nums leading-none">
-                {p.amount > 0 ? (hideBalance ? "••" : shortINR(p.amount)) : "—"}
+              <span
+                className={`text-[10px] tabular-nums leading-none transition-colors ${
+                  isHovered || isPeak
+                    ? "text-slate-950 font-semibold"
+                    : "text-slate-500 font-medium"
+                }`}
+              >
+                {hasSpend ? (hideBalance ? "••" : shortINR(p.amount)) : "—"}
               </span>
-              <div className="w-full max-w-7 h-20 rounded-md bg-zinc-100 flex items-end overflow-hidden p-0.5">
+              <div
+                className={`w-full max-w-7 h-20 rounded-md flex items-end overflow-hidden p-0.5 transition-colors ${
+                  isHovered ? "bg-slate-200/80 ring-1 ring-slate-900/15" : "bg-slate-100"
+                }`}
+              >
                 <div
                   className={`w-full rounded-sm transition-[height,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    p.amount === 0
-                      ? "bg-zinc-200"
-                      : isHovered || isPeak
-                        ? "bg-[#0b0e0d]"
-                        : "bg-white border-[1.5px] border-[#0b0e0d]"
+                    !hasSpend
+                      ? "bg-slate-300/80"
+                      : isHovered
+                        ? "bg-[#020617]"
+                        : "bg-[#0f172a]"
                   }`}
-                  style={{ height: `${heightPct}%` }}
+                  style={{ height: heightStyle }}
                 />
               </div>
               <span
-                className={`text-[11px] ${
-                  p.isToday
-                    ? "text-[#0b0e0d] font-bold underline underline-offset-2"
+                className={`text-[11px] transition-colors ${
+                  isHovered || p.isToday
+                    ? "text-slate-950 font-bold"
                     : "text-slate-500 font-medium"
-                }`}
+                } ${p.isToday ? "underline underline-offset-2" : ""}`}
               >
                 {p.dayLabel.slice(0, 3)}
               </span>
@@ -1429,7 +1435,7 @@ export function PaymentModeBar({
   if (modes.length === 0) {
     return (
       <p className="text-xs text-slate-500">
-        Log an expense to see your UPI, Card, and Wallet split.
+        Add an expense to see how you paid (UPI, Card, or Wallet).
       </p>
     );
   }

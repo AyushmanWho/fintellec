@@ -1,19 +1,117 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
-import { ArrowRight, Check, Lock, ShieldCheck, Wifi } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { ArrowRight, Check, CreditCard, Lock, Mail, Mouse, ShieldCheck, Wifi } from "lucide-react";
 import { loadDashboardState, saveDashboardState } from "../../lib/dashboardEngine";
 import { loadUserDashboardFromCloud, signInWithGoogle } from "../../lib/firebase";
 import { validateAuthSubmission } from "../../lib/loginPreviewMath";
 import { formatINR, loadSession, saveSession, type StudentSession } from "../../lib/studentFinance";
 import {
   buildWalletDeck,
-  computeCardOrbitTransform,
-  getFrontCardIndex,
+  computeDeckCardPhysics,
+  computeElasticPocketDrag,
+  stepSpring1D,
+  type SpringState1D,
   type WalletCardModel,
 } from "../../lib/walletCarouselMath";
 
+// Layer 1 (full empty leather cardholder) and Layer 3 (front curved-lip pocket overlay).
+// Swap these constants to "./wallet-back.png" and "./wallet-front.png" if placing PNGs directly in public/.
+const WALLET_BACK_IMAGE = "/assets/aistudio/wallet-back_89cbc026.png";
+const WALLET_FRONT_IMAGE = "/assets/aistudio/wallet-front_4dad7e90.png";
+
 type AuthMode = "signin" | "signup";
 type RevealStage = "idle" | "drawing" | "unfolding";
+
+const CARD_SECURITY_CODES: Record<WalletCardModel["id"], string> = {
+  pass: "407",
+  savings: "842",
+  budget: "319",
+  growth: "964",
+};
+
+const CARD_FINISHES: Record<WalletCardModel["theme"], string> = {
+  titanium:
+    "linear-gradient(138deg, #43464e 0%, #272a30 46%, #131519 100%)",
+  emerald:
+    "linear-gradient(138deg, #1b6b56 0%, #0d4b3b 50%, #062b21 100%)",
+  gold:
+    "linear-gradient(138deg, #efddb3 0%, #d7b46a 52%, #b58c3c 100%)",
+  pearl:
+    "linear-gradient(138deg, #1b252c 0%, #10171d 54%, #080d11 100%)",
+};
+
+const CARD_BORDERS: Record<WalletCardModel["theme"], string> = {
+  titanium: "border-white/20",
+  emerald: "border-emerald-200/28",
+  gold: "border-amber-950/15",
+  pearl: "border-teal-300/22",
+};
+
+/**
+ * Generates an offscreen HTML5 <canvas> brushed metallic surface grain texture
+ * with horizontal anisotropic hairlines + subtle micro-speckle anodization.
+ */
+function generateBrushedMetalDataUrl(variant: "cool" | "warm"): string {
+  if (typeof document === "undefined") return "";
+  const width = 320;
+  const height = 200;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Deterministic pseudo-random generator so SSR/renders stay consistent
+  let seed = variant === "warm" ? 4177 : 9133;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  // Horizontal fine brushed metallic hairlines
+  for (let i = 0; i < 950; i++) {
+    const x = nextRand() * width;
+    const y = nextRand() * height;
+    const len = 18 + nextRand() * 145;
+    const bright = nextRand() > 0.48;
+    const alpha = 0.025 + nextRand() * 0.075;
+    ctx.strokeStyle = bright
+      ? `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+      : `rgba(8, 12, 16, ${(alpha * 0.85).toFixed(3)})`;
+    ctx.lineWidth = nextRand() > 0.72 ? 1 : 0.65;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(Math.min(width, x + len), y);
+    ctx.stroke();
+  }
+
+  // Micro anodized grain pixels for natural light diffusion
+  for (let i = 0; i < 1800; i++) {
+    const x = Math.floor(nextRand() * width);
+    const y = Math.floor(nextRand() * height);
+    const alpha = 0.02 + nextRand() * 0.045;
+    ctx.fillStyle =
+      nextRand() > 0.5
+        ? `rgba(255,255,255,${alpha.toFixed(3)})`
+        : `rgba(0,0,0,${alpha.toFixed(3)})`;
+    ctx.fillRect(x, y, 1, 1);
+  }
+
+  return canvas.toDataURL("image/png");
+}
+
+function FintellecMark({ className = "h-5 w-5 shrink-0" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="8.5" height="8.5" rx="2.5" fill="#0d9488" />
+      <rect x="12.5" y="3" width="8.5" height="8.5" rx="2.5" fill="#0d9488" fillOpacity="0.45" />
+      <rect x="3" y="12.5" width="8.5" height="8.5" rx="2.5" fill="#0d9488" fillOpacity="0.45" />
+      <rect x="12.5" y="12.5" width="8.5" height="8.5" rx="2.5" fill="#0f766e" />
+    </svg>
+  );
+}
 
 function GoogleMark({ className = "h-4 w-4 shrink-0" }: { className?: string }) {
   return (
@@ -43,10 +141,10 @@ function EmvChip({ finish }: { finish: "gold" | "silver" }) {
   const gradId = `emv-${finish}`;
   const stops =
     finish === "gold"
-      ? ["#f6e2a7", "#d4ae5e", "#a98133"]
-      : ["#f1f5f9", "#cbd5e1", "#94a3b8"];
+      ? ["#f7e5b4", "#d6b062", "#9f782b"]
+      : ["#f8fafc", "#cbd5e1", "#94a3b8"];
   return (
-    <svg viewBox="0 0 42 32" className="w-9 h-7 shrink-0 rounded-[5px]" aria-hidden="true">
+    <svg viewBox="0 0 42 32" className="w-8 h-6 sm:w-9 sm:h-[27px] shrink-0 rounded-[5px]" aria-hidden="true">
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={stops[0]} />
@@ -68,30 +166,16 @@ function EmvChip({ finish }: { finish: "gold" | "silver" }) {
         height="30"
         rx="4"
         fill="none"
-        stroke="rgba(255,255,255,0.45)"
+        stroke="rgba(255,255,255,0.48)"
         strokeWidth="0.8"
       />
     </svg>
   );
 }
 
-const CARD_FINISHES: Record<WalletCardModel["theme"], string> = {
-  titanium:
-    "linear-gradient(135deg, #27272a 0%, #111114 48%, #1c1917 100%)",
-  emerald:
-    "linear-gradient(135deg, #0d6e52 0%, #064e3b 52%, #022c22 100%)",
-  gold:
-    "linear-gradient(135deg, #ead29c 0%, #cfa85c 52%, #a88038 100%)",
-  pearl:
-    "linear-gradient(135deg, #ffffff 0%, #f1f5f9 55%, #dde5ea 100%)",
-};
-
-const CARD_BORDERS: Record<WalletCardModel["theme"], string> = {
-  titanium: "border-white/15",
-  emerald: "border-emerald-300/25",
-  gold: "border-amber-900/20",
-  pearl: "border-slate-300/90",
-};
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
 
 export function WalletLoginPage() {
   const navigate = useNavigate();
@@ -100,20 +184,98 @@ export function WalletLoginPage() {
   const [name, setName] = useState(existing.name || "Ayushman Gupta");
   const [email, setEmail] = useState("");
   const [campus, setCampus] = useState(existing.campus || "Delhi · Semester 6");
-  const [monthlyPool, setMonthlyPool] = useState<number>(existing.monthlyPool || 25000);
+  const [monthlyPool, setMonthlyPool] = useState<number>(
+    existing.signedIn && existing.monthlyPool ? existing.monthlyPool : 10000,
+  );
   const [error, setError] = useState("");
   const [googleBusy, setGoogleBusy] = useState(false);
 
-  const [frontIndex, setFrontIndex] = useState(0);
+  // Default to index 1 (Savings Reserve) upfront -> 02 / 04
+  const [frontIndex, setFrontIndex] = useState(1);
+  const [flippedCardIndex, setFlippedCardIndex] = useState<number | null>(null);
+  const [isDraggingUI, setIsDraggingUI] = useState(false);
   const [stage, setStage] = useState<RevealStage>("idle");
   const [drawnUserLabel, setDrawnUserLabel] = useState("");
 
-  // Zero-rerender 60fps animation refs
-  const phaseRef = useRef(0);
-  const targetPhaseRef = useRef<number | null>(null);
-  const pausedRef = useRef(false);
+  // Procedural offscreen <canvas> brushed-metal textures
+  const coolBrushedGrain = useMemo(() => generateBrushedMetalDataUrl("cool"), []);
+  const warmBrushedGrain = useMemo(() => generateBrushedMetalDataUrl("warm"), []);
+
+  // 60fps damped spring physics state refs (zero React re-renders per animation frame)
+  const swapRef = useRef<{
+    fromIndex: number;
+    toIndex: number;
+    spring: SpringState1D;
+  }>({
+    fromIndex: 1,
+    toIndex: 1,
+    spring: { value: 1, velocity: 0 },
+  });
+  const hoverTargetsRef = useRef<number[]>([0, 0, 0, 0]);
+  const hoverSpringsRef = useRef<SpringState1D[]>([
+    { value: 0, velocity: 0 },
+    { value: 0, velocity: 0 },
+    { value: 0, velocity: 0 },
+    { value: 0, velocity: 0 },
+  ]);
+  const flipSpringsRef = useRef<SpringState1D[]>([
+    { value: 0, velocity: 0 },
+    { value: 0, velocity: 0 },
+    { value: 0, velocity: 0 },
+    { value: 0, velocity: 0 },
+  ]);
+  const flippedCardRef = useRef<number | null>(null);
+  const tiltTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const tiltCurrentRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragSpringRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    cardIdx: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastY: number;
+    lastTime: number;
+    vx: number;
+    vy: number;
+    moved: boolean;
+    rawDx: number;
+    rawDy: number;
+    x: SpringState1D;
+    y: SpringState1D;
+    rotZ: SpringState1D;
+    targetX: number;
+    targetY: number;
+    targetRotZ: number;
+  }>({
+    active: false,
+    pointerId: null,
+    cardIdx: 1,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    lastTime: 0,
+    vx: 0,
+    vy: 0,
+    moved: false,
+    rawDx: 0,
+    rawDy: 0,
+    x: { value: 0, velocity: 0 },
+    y: { value: 0, velocity: 0 },
+    rotZ: { value: 0, velocity: 0 },
+    targetX: 0,
+    targetY: 0,
+    targetRotZ: 0,
+  });
+
   const stageRef = useRef<RevealStage>("idle");
   const cardElsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  const glareElsRef = useRef<Array<HTMLSpanElement | null>>([]);
+  const backGlareElsRef = useRef<Array<HTMLSpanElement | null>>([]);
+  const depthDimElsRef = useRef<Array<HTMLSpanElement | null>>([]);
+  const shadowElRef = useRef<HTMLDivElement | null>(null);
+  const walletBoxRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
 
   const deck = useMemo(
@@ -126,82 +288,190 @@ export function WalletLoginPage() {
   }, [stage]);
 
   useEffect(() => {
+    flippedCardRef.current = flippedCardIndex;
+  }, [flippedCardIndex]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && flippedCardRef.current !== null) {
+        setFlippedCardIndex(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
     return () => {
       for (const t of timersRef.current) window.clearTimeout(t);
     };
   }, []);
 
-  // Continuous silky 3D Rolodex revolution inside the leather wallet
+  // Physics loop: drives swap springs, hover peeks, cursor-tracked 3D tilt, elastic drag & 180-deg flip inspection
   useEffect(() => {
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const applyTransforms = (phase: number) => {
+    const applyFrame = () => {
       const currentStage = stageRef.current;
+      const swap = swapRef.current;
+      const activeIdx = swap.toIndex;
+
+      if (currentStage === "drawing" || currentStage === "unfolding") {
+        for (let i = 0; i < deck.length; i++) {
+          const el = cardElsRef.current[i];
+          if (!el) continue;
+          if (i === activeIdx) {
+            el.style.transform =
+              "translate3d(0px, -168px, 0px) scale(1.07) rotateX(0deg) rotateY(0deg) rotateZ(0deg)";
+            el.style.opacity = "1";
+            el.style.zIndex = "65";
+          } else {
+            el.style.transform =
+              "translate3d(0px, 64px, 0px) scale(0.86) rotateX(6deg) rotateY(0deg) rotateZ(0deg)";
+            el.style.opacity = "0";
+            el.style.zIndex = String(18 + i);
+          }
+          const dim = depthDimElsRef.current[i];
+          if (dim) dim.style.opacity = "0";
+        }
+        return;
+      }
+
+      const d = dragSpringRef.current;
+      const tilt = tiltCurrentRef.current;
+
       for (let i = 0; i < deck.length; i++) {
         const el = cardElsRef.current[i];
         if (!el) continue;
 
-        if (currentStage === "drawing" || currentStage === "unfolding") {
-          if (i === 0) {
-            // Selected Titanium Pass draws straight up and out of the leather pocket
-            el.style.transform =
-              "translate3d(0px, -152px, 0px) scale(1.08) rotateX(0deg) rotateY(0deg) rotateZ(0deg)";
-            el.style.opacity = "1";
-            el.style.filter = "brightness(1.05)";
-            el.style.zIndex = "65";
-          } else {
-            // Other cards slide quietly down inside the receding wallet
-            el.style.transform = `translate3d(0px, 76px, 0px) scale(0.84) rotateX(6deg) rotateY(0deg) rotateZ(0deg)`;
-            el.style.opacity = "0";
-            el.style.filter = "brightness(0.75)";
-            el.style.zIndex = String(10 + i);
-          }
-          continue;
+        const flipProgress = Math.max(0, Math.min(1, flipSpringsRef.current[i]?.value ?? 0));
+        const pose = computeDeckCardPhysics({
+          cardIndex: i,
+          totalCards: deck.length,
+          fromIndex: swap.fromIndex,
+          toIndex: swap.toIndex,
+          progress: swap.spring.value,
+          hoverOffset: flipProgress > 0.05 ? 0 : (hoverSpringsRef.current[i]?.value ?? 0),
+          dragX: d.x.value,
+          dragY: d.y.value,
+          dragRotateZ: d.rotZ.value,
+          tiltX: tilt.x,
+          tiltY: tilt.y,
+        });
+
+        // Two-stage lift & 180-deg 3D flip: rises cleanly clear above Layer 3 wallet-front before flipping
+        const liftProgress = Math.min(1, flipProgress * 1.45);
+        const easedLift = 1 - Math.pow(1 - liftProgress, 2.2);
+        const easedFlip = flipProgress * flipProgress * (3 - 2 * flipProgress);
+
+        const finalX = lerp(pose.x, 0, easedLift);
+        const finalY = lerp(pose.y, -92, easedLift);
+        const finalScale = lerp(pose.scale, 1.06, easedLift);
+        const finalRotateX = pose.rotateX * (1 - flipProgress * 0.65);
+        const finalRotateY = pose.rotateY + 180 * easedFlip;
+        const finalRotateZ = lerp(pose.rotateZ, 0, easedLift);
+        // Layer 2 sits cleanly at z-19..26 behind Layer 3 (z-30); lifted flipped card promotes to z-45 above Layer 3
+        const finalZIndex = flipProgress > 0.24 ? 45 : pose.zIndex;
+
+        // NOTE: Never apply CSS `filter` to `el` — it forces `transform-style: flat` and breaks 3D backface flipping.
+        el.style.transform = `translate3d(${finalX.toFixed(2)}px, ${finalY.toFixed(2)}px, 0px) scale(${finalScale.toFixed(3)}) rotateX(${finalRotateX.toFixed(2)}deg) rotateY(${finalRotateY.toFixed(2)}deg) rotateZ(${finalRotateZ.toFixed(2)}deg)`;
+        el.style.opacity = "1";
+        el.style.zIndex = String(finalZIndex);
+
+        const dim = depthDimElsRef.current[i];
+        if (dim) {
+          const depthDarken = Math.max(0, 1 - lerp(pose.brightness, 1, easedLift));
+          dim.style.opacity = (depthDarken * 0.75).toFixed(3);
         }
 
-        const t = computeCardOrbitTransform(i, deck.length, phase);
-        el.style.transform = `translate3d(${t.x}px, ${t.y}px, 0px) scale(${t.scale}) rotateX(${t.rotateX}deg) rotateY(${t.rotateY}deg) rotateZ(${t.rotateZ}deg)`;
-        el.style.opacity = String(t.opacity);
-        el.style.filter = `brightness(${t.brightness})`;
-        el.style.zIndex = String(t.zIndex);
+        const gx = 50 + tilt.y * 4.5;
+        const gy = 45 - tilt.x * 4.5;
+        const activeTiltMoved = Math.abs(tilt.x) > 0.2 || Math.abs(tilt.y) > 0.2 || d.active;
+
+        const glare = glareElsRef.current[i];
+        if (glare) {
+          glare.style.opacity = String(pose.isFront && activeTiltMoved ? 0.24 : 0.06);
+          glare.style.background = `radial-gradient(circle at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0) 62%)`;
+        }
+
+        const backGlare = backGlareElsRef.current[i];
+        if (backGlare) {
+          const backGx = 100 - gx;
+          backGlare.style.opacity = String(flipProgress > 0.5 && activeTiltMoved ? 0.2 : 0.06);
+          backGlare.style.background = `radial-gradient(circle at ${backGx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 62%)`;
+        }
+      }
+
+      if (shadowElRef.current) {
+        const activeFlip = flipSpringsRef.current[activeIdx]?.value ?? 0;
+        const pullLiftRatio = Math.max(0, Math.min(1, -d.y.value / 110)) + activeFlip * 0.35;
+        const shadowScale = 1 - Math.min(0.24, pullLiftRatio * 0.14);
+        const shadowOpacity = 0.22 - Math.min(0.1, pullLiftRatio * 0.07);
+        shadowElRef.current.style.transform = `scale(${shadowScale.toFixed(3)})`;
+        shadowElRef.current.style.opacity = shadowOpacity.toFixed(3);
       }
     };
 
-    applyTransforms(phaseRef.current);
-    if (prefersReduced) return;
+    applyFrame();
+    if (prefersReduced) {
+      for (let i = 0; i < deck.length; i++) {
+        flipSpringsRef.current[i] = { value: flippedCardRef.current === i ? 1 : 0, velocity: 0 };
+      }
+      applyFrame();
+      return;
+    }
 
     let rafId = 0;
     let lastTs = performance.now();
-    let lastFront = getFrontCardIndex(deck.length, phaseRef.current);
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
       if (stageRef.current === "idle") {
-        if (targetPhaseRef.current !== null) {
-          const diff = targetPhaseRef.current - phaseRef.current;
-          if (Math.abs(diff) < 0.008) {
-            phaseRef.current = targetPhaseRef.current;
-            targetPhaseRef.current = null;
-          } else {
-            phaseRef.current += diff * Math.min(1, dt * 8);
-          }
-        } else if (!pausedRef.current) {
-          // Smooth, rhythmic revolution (~9.5s full 4-card cycle)
-          phaseRef.current -= dt * 0.66;
+        // 1. Step deck card swap spring
+        swapRef.current.spring = stepSpring1D(swapRef.current.spring, 1, dt, 230, 23);
+
+        // 2. Step per-card hover peek & flip springs
+        for (let i = 0; i < deck.length; i++) {
+          hoverSpringsRef.current[i] = stepSpring1D(
+            hoverSpringsRef.current[i],
+            hoverTargetsRef.current[i],
+            dt,
+            340,
+            25,
+          );
+          const flipTarget = flippedCardRef.current === i ? 1 : 0;
+          flipSpringsRef.current[i] = stepSpring1D(
+            flipSpringsRef.current[i],
+            flipTarget,
+            dt,
+            220,
+            23,
+          );
         }
 
-        const nextFront = getFrontCardIndex(deck.length, phaseRef.current);
-        if (nextFront !== lastFront) {
-          lastFront = nextFront;
-          setFrontIndex(nextFront);
+        // 3. Step elastic drag offset (1:1 during touch/drag, spring snap-back after release)
+        const d = dragSpringRef.current;
+        if (d.active) {
+          d.x = { value: d.targetX, velocity: 0 };
+          d.y = { value: d.targetY, velocity: 0 };
+          d.rotZ = { value: d.targetRotZ, velocity: 0 };
+        } else {
+          d.x = stepSpring1D(d.x, 0, dt, 290, 24);
+          d.y = stepSpring1D(d.y, 0, dt, 290, 24);
+          d.rotZ = stepSpring1D(d.rotZ, 0, dt, 290, 24);
         }
+
+        // 4. Damped pointer 3D tilt smoothing
+        const tiltFollow = 1 - Math.exp(-dt * 12);
+        tiltCurrentRef.current.x += (tiltTargetRef.current.x - tiltCurrentRef.current.x) * tiltFollow;
+        tiltCurrentRef.current.y += (tiltTargetRef.current.y - tiltCurrentRef.current.y) * tiltFollow;
       }
 
-      applyTransforms(phaseRef.current);
+      applyFrame();
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -210,16 +480,125 @@ export function WalletLoginPage() {
   }, [deck.length]);
 
   const focusCard = (index: number) => {
-    if (stage !== "idle") return;
-    const baseAngle = (-index * Math.PI * 2) / deck.length;
-    const twoPi = Math.PI * 2;
-    const k = Math.round((phaseRef.current - baseAngle) / twoPi);
-    targetPhaseRef.current = baseAngle + k * twoPi;
-    setFrontIndex(index);
+    if (stageRef.current !== "idle") return;
+    const clamped = ((index % deck.length) + deck.length) % deck.length;
+    setFlippedCardIndex(null);
+    if (clamped === swapRef.current.toIndex) return;
+    swapRef.current = {
+      fromIndex: swapRef.current.toIndex,
+      toIndex: clamped,
+      spring: { value: 0, velocity: 0.6 },
+    };
+    setFrontIndex(clamped);
   };
 
-  const launchRevealToDestination = (displayName: string, targetPath: "/dashboard" | "/onboarding") => {
+  const handleCardActivation = (idx: number) => {
+    if (stageRef.current !== "idle") return;
+    if (idx === swapRef.current.toIndex) {
+      setFlippedCardIndex((prev) => (prev === idx ? null : idx));
+      return;
+    }
+    focusCard(idx);
+  };
+
+  const handleWalletPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragSpringRef.current;
+    if (d.active && d.pointerId === e.pointerId) {
+      const now = performance.now();
+      const dtMs = Math.max(8, now - d.lastTime);
+      const rawDx = e.clientX - d.startX;
+      const rawDy = e.clientY - d.startY;
+      d.vx = ((e.clientX - d.lastX) / dtMs) * 1000;
+      d.vy = ((e.clientY - d.lastY) / dtMs) * 1000;
+      d.lastX = e.clientX;
+      d.lastY = e.clientY;
+      d.lastTime = now;
+      d.rawDx = rawDx;
+      d.rawDy = rawDy;
+      if (Math.hypot(rawDx, rawDy) > 5) {
+        d.moved = true;
+      }
+
+      const elastic = computeElasticPocketDrag(rawDx, rawDy, d.vx, d.vy);
+      d.targetX = elastic.x;
+      d.targetY = elastic.y;
+      d.targetRotZ = elastic.rotateZ;
+    }
+
+    if (!walletBoxRef.current) return;
+    const rect = walletBoxRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    tiltTargetRef.current = {
+      x: Math.max(-7, Math.min(7, -ny * 6.5)),
+      y: Math.max(-9, Math.min(9, nx * 8.5)),
+    };
+  };
+
+  const handleCardPointerDown = (idx: number, e: React.PointerEvent<HTMLButtonElement>) => {
+    if (stageRef.current !== "idle" || e.button !== 0) return;
+    if (flippedCardRef.current === idx) {
+      // Flipped inspection mode handles direct tap-to-close cleanly without pocket drag
+      return;
+    }
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const d = dragSpringRef.current;
+    d.active = true;
+    d.pointerId = e.pointerId;
+    d.cardIdx = idx;
+    d.startX = e.clientX;
+    d.startY = e.clientY;
+    d.lastX = e.clientX;
+    d.lastY = e.clientY;
+    d.lastTime = performance.now();
+    d.vx = 0;
+    d.vy = 0;
+    d.moved = false;
+    d.rawDx = 0;
+    d.rawDy = 0;
+    d.targetX = 0;
+    d.targetY = 0;
+    d.targetRotZ = 0;
+    setIsDraggingUI(true);
+  };
+
+  const finishCardDrag = (idx: number, e: React.PointerEvent<HTMLButtonElement>) => {
+    if (flippedCardRef.current === idx && !dragSpringRef.current.active) {
+      setFlippedCardIndex(null);
+      return;
+    }
+
+    const d = dragSpringRef.current;
+    if (!d.active || d.pointerId !== e.pointerId) return;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    const wasMoved = d.moved;
+    const elastic = computeElasticPocketDrag(d.rawDx, d.rawDy, d.vx, d.vy);
+    d.active = false;
+    d.pointerId = null;
+    d.targetX = 0;
+    d.targetY = 0;
+    d.targetRotZ = 0;
+    setIsDraggingUI(false);
+
+    if (!wasMoved) {
+      handleCardActivation(idx);
+      return;
+    }
+
+    if (elastic.shouldAdvance) {
+      focusCard(frontIndex + elastic.direction);
+    }
+  };
+
+  const launchRevealToDestination = (
+    displayName: string,
+    targetPath: "/dashboard" | "/onboarding",
+  ) => {
     setDrawnUserLabel(displayName);
+    setFlippedCardIndex(null);
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -325,174 +704,354 @@ export function WalletLoginPage() {
     }
   };
 
-  const primaryCard = deck[0];
+  const primaryCard = deck[frontIndex] ?? deck[0];
 
   return (
-    <main
-      id="main-content"
-      className="min-h-[calc(100vh-76px)] bg-white pt-[76px] flex flex-col"
-    >
-      {/* True Edge-to-Edge Side-by-Side Split Starting at md (768px+) */}
+    <main id="main-content" className="min-h-[calc(100vh-84px)] bg-white flex flex-col">
       <section
-        className="flex-1 grid grid-cols-1 md:grid-cols-12 items-stretch"
+        className="flex-1 grid grid-cols-1 md:grid-cols-12 items-stretch bg-white"
         aria-label="Fintellec interactive leather wallet sign-in"
       >
-        {/* LEFT STAGE — Bright Architectural Studio + Sculpted Stitched Leather Wallet */}
+        {/* LEFT STAGE — Pure #FFFFFF White Backdrop + 3-Layer Hybrid Pebbled Leather Cardholder */}
         <div
           data-testid="wallet-stage"
-          className="md:col-span-6 lg:col-span-7 relative flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-8 sm:py-10 overflow-hidden border-b md:border-b-0 md:border-r border-slate-200/80"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 36%, #ffffff 0%, #eef2f0 64%, #e4eae7 100%)",
-          }}
+          className="md:col-span-6 lg:col-span-7 relative bg-white flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-7 sm:py-9 overflow-hidden border-b md:border-b-0 md:border-r border-slate-200/80"
         >
-          {/* Quiet Top Editorial Context */}
+          {/* Quiet Top Header Row */}
           <div className="relative z-20 flex items-center justify-between gap-3">
-            <div className="text-xs font-medium text-slate-600">
-              Fintellec Wallet ·{" "}
-              <span className="text-teal-700 font-semibold">
-                {stage === "idle" ? deck[frontIndex]?.eyebrow : "Drawing your card"}
+            <div className="flex items-center gap-2 text-xs text-slate-600 min-w-0">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 font-semibold text-slate-900 hover:text-teal-700 transition-colors shrink-0"
+              >
+                <FintellecMark className="h-4.5 w-4.5" />
+                <span>Fintellec</span>
+              </Link>
+              <span className="text-slate-300" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-slate-500">Wallet</span>
+              <span className="text-slate-300" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-teal-700 font-semibold truncate">
+                {stage === "idle" ? primaryCard.eyebrow : "Drawing your card"}
               </span>
             </div>
-            <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-              0{frontIndex + 1} / 04
-            </span>
+
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-2.5 py-1 shadow-2xs shrink-0">
+              <span className="w-8 h-1 rounded-full bg-slate-200 overflow-hidden" aria-hidden="true">
+                <span
+                  className="block h-full rounded-full bg-slate-950 transition-[width] duration-300 ease-out"
+                  style={{ width: `${((frontIndex + 1) / deck.length) * 100}%` }}
+                />
+              </span>
+              <span className="font-mono text-[11px] font-medium text-slate-600 tabular-nums">
+                0{frontIndex + 1} / 0{deck.length}
+              </span>
+            </div>
           </div>
 
-          {/* Center Sculpted Leather Wallet + 4 Revolving Physical Metallic Cards */}
+          {/* 3-Layer Hybrid Wallet Stage: Fixed 1:1 Aspect Container Aligning All Three Layers */}
           <div
-            className="relative mx-auto my-auto w-full max-w-[380px] h-[364px] sm:h-[392px] flex items-end justify-center select-none"
-            style={{ perspective: "1200px" }}
-            onMouseEnter={() => {
-              pausedRef.current = true;
-            }}
-            onMouseLeave={() => {
-              pausedRef.current = false;
+            ref={walletBoxRef}
+            data-testid="wallet-sandwich-container"
+            className="relative mx-auto my-auto mt-10 sm:mt-4 -mb-12 sm:-mb-20 w-[312px] sm:w-[440px] lg:w-[464px] aspect-square flex items-end justify-center select-none touch-pan-y"
+            style={{ perspective: "1300px" }}
+            onPointerMove={handleWalletPointerMove}
+            onPointerLeave={() => {
+              tiltTargetRef.current = { x: 0, y: 0 };
+              hoverTargetsRef.current = [0, 0, 0, 0];
             }}
           >
-            {/* Realistic Soft Floor Cast Shadow on Light Studio */}
+            {/* Soft Grounded Elliptical Floor Shadow Beneath Leather Wallet */}
             <div
+              ref={shadowElRef}
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-0 inset-x-6 h-10 rounded-full blur-xl bg-slate-950/22 transition-all duration-500 ${
-                stage !== "idle" ? "opacity-0 scale-75" : "opacity-100"
+              className={`pointer-events-none absolute bottom-[21.5%] inset-x-[15%] h-10 rounded-full blur-xl bg-stone-950/24 transition-opacity duration-500 ${
+                stage !== "idle" ? "opacity-0" : ""
               }`}
+              style={{ zIndex: 5 }}
             />
 
-            {/* Back Leather Wallet Shell (behind cards, visible peeking above the front pocket) */}
+            {/* LAYER 1 (z-index: 10): Full Empty Pebbled Leather Cardholder Back Shell (clipped outside leather bounds) */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-4 w-[312px] sm:w-[348px] h-[196px] rounded-[24px] border border-stone-700/40 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                stage !== "idle" ? "opacity-0 translate-y-16 scale-90" : "opacity-100"
+              className={`pointer-events-none absolute inset-0 select-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                stage !== "idle" ? "opacity-0 translate-y-14 scale-92" : "opacity-100"
               }`}
               style={{
-                zIndex: 6,
-                background: "linear-gradient(180deg, #29231f 0%, #171412 52%, #0e0c0b 100%)",
+                zIndex: 10,
+                filter:
+                  "drop-shadow(0 24px 34px rgba(15, 23, 42, 0.16)) drop-shadow(0 8px 14px rgba(15, 23, 42, 0.10))",
               }}
             >
-              {/* Inner suede pocket opening groove */}
-              <div
-                className="mx-3 mt-3 h-4 rounded-t-xl"
-                style={{
-                  background: "linear-gradient(180deg, #090807 0%, #1c1816 100%)",
-                  boxShadow: "inset 0 3px 6px rgba(0,0,0,0.8)",
-                }}
+              <img
+                src={WALLET_BACK_IMAGE}
+                alt=""
+                draggable={false}
+                className="w-full h-full object-contain"
+                style={{ clipPath: "inset(23% 8.5% 23% 8.5%)" }}
               />
             </div>
 
-            {/* 4 Distinct Physical Metallic Cards Revolving Inside the Wallet */}
+            {/* LAYER 2 (z-index: 19..26 tucked inside pocket; z-45 only when lifted & 180-deg flipped) */}
             {deck.map((card, idx) => {
-              const isDrawingPrimary = stage !== "idle" && idx === 0;
+              const isDrawingPrimary = stage !== "idle" && idx === frontIndex;
+              const isFlipped = flippedCardIndex === idx;
               const inkPrimary = card.lightInk ? "text-white" : "text-stone-950";
-              const inkMuted = card.lightInk ? "text-white/65" : "text-stone-700/80";
+              const inkMuted = card.lightInk ? "text-white/70" : "text-stone-800/75";
               const dividerColor = card.lightInk ? "border-white/15" : "border-stone-900/15";
+              const isGrowth = card.id === "growth";
+              const grainUrl = card.theme === "gold" ? warmBrushedGrain : coolBrushedGrain;
 
               return (
                 <button
                   key={card.id}
                   data-wallet-card={idx}
+                  data-front={frontIndex === idx ? "true" : "false"}
+                  data-flipped={isFlipped ? "true" : "false"}
                   ref={(el) => {
                     cardElsRef.current[idx] = el;
                   }}
                   type="button"
-                  onClick={() => focusCard(idx)}
-                  aria-label={`${card.eyebrow}: ${card.title}, ${card.metricValue}`}
-                  className={`absolute bottom-[106px] w-[278px] sm:w-[308px] aspect-[1.586/1] rounded-[18px] border px-5 pt-4 pb-5 text-left flex flex-col justify-between overflow-hidden cursor-pointer will-change-transform focus-visible:outline-2 focus-visible:outline-teal-600 ${
-                    CARD_BORDERS[card.theme]
+                  onMouseEnter={() => {
+                    hoverTargetsRef.current[idx] = 1;
+                  }}
+                  onMouseLeave={() => {
+                    hoverTargetsRef.current[idx] = 0;
+                  }}
+                  onPointerDown={(e) => handleCardPointerDown(idx, e)}
+                  onPointerUp={(e) => finishCardDrag(idx, e)}
+                  onPointerCancel={(e) => finishCardDrag(idx, e)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                      e.preventDefault();
+                      focusCard(frontIndex + 1);
+                    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      focusCard(frontIndex - 1);
+                    } else if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleCardActivation(idx);
+                    }
+                  }}
+                  aria-pressed={isFlipped}
+                  aria-label={`${card.eyebrow}: ${card.title}, ${card.metricValue}${isFlipped ? ", showing card back" : ""}`}
+                  className={`absolute bottom-[47.5%] w-[62%] aspect-[1.586/1] rounded-[16px] sm:rounded-[18px] text-left will-change-transform focus-visible:outline-2 focus-visible:outline-teal-600 ${
+                    isFlipped ? "cursor-pointer" : isDraggingUI ? "cursor-grabbing" : "cursor-grab"
                   } ${
                     stage !== "idle"
                       ? "transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       : ""
                   }`}
                   style={{
-                    background: CARD_FINISHES[card.theme],
-                    boxShadow: "0 18px 34px -12px rgba(15, 23, 42, 0.34)",
                     transformStyle: "preserve-3d",
+                    touchAction: "pan-y",
                   }}
                 >
-                  {/* Brushed diagonal metallic light sheen */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(118deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.12) 100%)",
-                    }}
-                  />
-
-                  {/* Specular light sweep when card draws out on Sign In */}
-                  {isDrawingPrimary && (
-                    <span
-                      aria-hidden="true"
-                      className="wallet-card-glint pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                    />
-                  )}
-
-                  {/* Top Row: Brand Mark + Contactless Waves */}
-                  <div className="relative flex items-center justify-between gap-2">
-                    <span
-                      className={`text-[11px] font-semibold tracking-[0.14em] uppercase ${inkPrimary}`}
-                    >
-                      {card.eyebrow}
-                    </span>
-                    <Wifi
-                      size={15}
-                      className={`rotate-90 ${inkMuted}`}
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  {/* Middle Row: Brushed EMV Chip + Masked Card Digits */}
-                  <div className="relative flex items-center justify-between gap-3">
-                    <EmvChip finish={card.chipFinish} />
-                    <span
-                      className={`font-mono text-xs tracking-[0.16em] tabular-nums ${inkMuted}`}
-                    >
-                      •••• {card.lastFour}
-                    </span>
-                  </div>
-
-                  {/* Bottom Row: Engraved Holder / Live Metric */}
+                  {/* FRONT FACE — Photorealistic Brushed-Metal Canvas Grain & Interactive Metrics */}
                   <div
-                    className={`relative flex items-end justify-between border-t pt-2.5 ${dividerColor}`}
+                    className={`absolute inset-0 rounded-[16px] sm:rounded-[18px] border px-4 sm:px-5 pt-3 sm:pt-3.5 pb-8 sm:pb-10 flex flex-col justify-between overflow-hidden ${CARD_BORDERS[card.theme]}`}
+                    style={{
+                      background: CARD_FINISHES[card.theme],
+                      boxShadow:
+                        "0 20px 36px -14px rgba(15, 23, 42, 0.36), inset 0 1px 0 rgba(255,255,255,0.42), inset 0 0 0 1px rgba(255,255,255,0.12)",
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                      transform: "rotateY(0deg) translateZ(1px)",
+                    }}
                   >
-                    <div className="min-w-0 pr-2">
-                      <div className={`text-[9px] uppercase tracking-wider ${inkMuted}`}>
-                        {card.footerNote}
-                      </div>
-                      <div
-                        className={`text-sm font-semibold tracking-tight truncate ${inkPrimary}`}
+                    {/* Procedural HTML5 <canvas> Brushed Metallic Grain Overlay */}
+                    {grainUrl && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-[0.44]"
+                        style={{
+                          backgroundImage: `url("${grainUrl}")`,
+                          backgroundSize: "100% 100%",
+                        }}
+                      />
+                    )}
+
+                    {/* Subtle Obsidian + Mint Rim Sheen on Growth Vault */}
+                    {isGrowth && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          background:
+                            "radial-gradient(circle at 86% 18%, rgba(45, 212, 191, 0.16) 0%, rgba(45, 212, 191, 0) 56%)",
+                        }}
+                      />
+                    )}
+
+                    {/* Dynamic Pointer-Tracked Specular Metallic Sheen */}
+                    <span
+                      ref={(el) => {
+                        glareElsRef.current[idx] = el;
+                      }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+                      style={{
+                        opacity: 0.08,
+                        background:
+                          "linear-gradient(120deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 55%)",
+                      }}
+                    />
+
+                    {/* Subtle Ambient Slot Depth Dimming (replaces CSS filter so preserve-3d stays intact) */}
+                    <span
+                      ref={(el) => {
+                        depthDimElsRef.current[idx] = el;
+                      }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-black"
+                      style={{ opacity: 0 }}
+                    />
+
+                    {/* Specular light sweep when card draws out on Sign In */}
+                    {isDrawingPrimary && (
+                      <span
+                        aria-hidden="true"
+                        className="wallet-card-glint pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                      />
+                    )}
+
+                    {/* Top Row: Brand / Tier + Contactless Waves */}
+                    <div className="relative flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase ${
+                          isGrowth ? "text-teal-300" : inkPrimary
+                        }`}
                       >
-                        {card.title}
+                        {card.eyebrow}
+                      </span>
+                      <Wifi
+                        size={14}
+                        className={`rotate-90 ${isGrowth ? "text-teal-300/75" : inkMuted}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    {/* Middle Row: Brushed EMV Chip + Masked Card Digits */}
+                    <div className="relative flex items-center justify-between gap-3">
+                      <EmvChip finish={card.chipFinish} />
+                      <span
+                        className={`font-mono text-[11px] sm:text-xs tracking-[0.18em] tabular-nums ${inkMuted}`}
+                      >
+                        •••• {card.lastFour}
+                      </span>
+                    </div>
+
+                    {/* Bottom Row: Seated Strictly Above Layer 3 Pocket Rim */}
+                    <div
+                      className={`relative flex items-end justify-between border-t pt-2 ${dividerColor}`}
+                    >
+                      <div className="min-w-0 pr-2">
+                        <div className={`text-[8px] sm:text-[9px] uppercase tracking-wider ${inkMuted}`}>
+                          {card.footerNote}
+                        </div>
+                        <div
+                          className={`text-xs sm:text-[13.5px] font-semibold tracking-tight truncate ${inkPrimary}`}
+                        >
+                          {card.title}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className={`text-[8px] sm:text-[9px] uppercase tracking-wider ${inkMuted}`}>
+                          {card.metricLabel}
+                        </div>
+                        <div
+                          className={`inline-flex items-center justify-end gap-1.5 font-mono text-xs sm:text-[13.5px] font-semibold tabular-nums ${inkPrimary}`}
+                        >
+                          {card.id === "savings" && (
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.95)] shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>{card.metricValue}</span>
+                        </div>
                       </div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <div className={`text-[9px] uppercase tracking-wider ${inkMuted}`}>
-                        {card.metricLabel}
+                  </div>
+
+                  {/* BACK FACE — Revealed on Smooth 180-Deg 3D Flip Above Wallet Pocket */}
+                  <div
+                    className={`absolute inset-0 rounded-[16px] sm:rounded-[18px] border flex flex-col justify-between overflow-hidden ${CARD_BORDERS[card.theme]}`}
+                    style={{
+                      background: CARD_FINISHES[card.theme],
+                      boxShadow:
+                        "0 26px 46px -14px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255,255,255,0.42), inset 0 0 0 1px rgba(255,255,255,0.12)",
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                      transform: "rotateY(180deg) translateZ(1px)",
+                    }}
+                  >
+                    {grainUrl && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-[0.44]"
+                        style={{
+                          backgroundImage: `url("${grainUrl}")`,
+                          backgroundSize: "100% 100%",
+                        }}
+                      />
+                    )}
+                    <span
+                      ref={(el) => {
+                        backGlareElsRef.current[idx] = el;
+                      }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+                      style={{ opacity: 0.08 }}
+                    />
+
+                    {/* Full-bleed Magnetic Stripe */}
+                    <div className="relative pt-3.5 sm:pt-4">
+                      <div className="h-6 sm:h-7 w-full bg-gradient-to-r from-[#0b0d10] via-[#1d2128] to-[#0b0d10] border-y border-white/10" />
+                    </div>
+
+                    {/* Signature Strip + CVV Security Panel */}
+                    <div className="relative px-4 sm:px-5 flex items-center gap-2.5">
+                      <div className="flex-1 h-7 rounded bg-white/92 border border-black/10 px-2.5 flex items-center justify-between">
+                        <span className="editorial-serif text-xs text-slate-700 truncate">
+                          {name.trim() || "Ayushman Gupta"}
+                        </span>
+                        <span className="font-mono text-[9px] text-slate-400 tracking-wider">
+                          AUTH
+                        </span>
                       </div>
-                      <div
-                        className={`font-mono text-sm font-semibold tabular-nums ${inkPrimary}`}
-                      >
-                        {card.metricValue}
+                      <div className="h-7 px-2.5 rounded bg-slate-900/90 text-white border border-white/15 flex items-center gap-1.5 shrink-0">
+                        <span className="text-[8px] uppercase tracking-wider text-white/60">
+                          CVV
+                        </span>
+                        <span className="font-mono text-xs font-semibold tracking-widest tabular-nums">
+                          {CARD_SECURITY_CODES[card.id]}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Live Reserve Specs & Return Hint */}
+                    <div
+                      className={`relative mx-4 sm:mx-5 mb-3 sm:mb-3.5 pt-2 border-t flex items-end justify-between gap-2 ${dividerColor}`}
+                    >
+                      <div>
+                        <div className={`text-[8px] sm:text-[9px] uppercase tracking-wider ${inkMuted}`}>
+                          {card.secondaryLabel}
+                        </div>
+                        <div className={`font-mono text-xs font-semibold ${inkPrimary}`}>
+                          {card.secondaryValue}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className={`text-[8px] sm:text-[9px] uppercase tracking-wider ${inkMuted}`}>
+                          Click to flip back
+                        </div>
+                        <div className={`font-mono text-xs font-semibold tabular-nums ${inkPrimary}`}>
+                          {card.metricValue}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -500,70 +1059,49 @@ export function WalletLoginPage() {
               );
             })}
 
-            {/* Sculpted Front Stitched Leather Wallet Pocket Sleeve */}
+            {/* LAYER 3 (z-index: 30, pointer-events: none): Front Curved Pocket Cutout + Micro Hint */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-3 w-[328px] sm:w-[368px] h-[150px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                stage !== "idle" ? "opacity-0 translate-y-16 scale-90" : "opacity-100"
+              className={`pointer-events-none absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                stage !== "idle" ? "opacity-0 translate-y-14 scale-92" : "opacity-100"
               }`}
-              style={{ zIndex: 48 }}
+              style={{ zIndex: 30 }}
             >
-              <svg
-                viewBox="0 0 380 154"
-                className="w-full h-full drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)]"
-                fill="none"
+              <div
+                className="w-full h-full"
+                style={{
+                  // Follows curved pocket lip for realistic upper-seam tuck contact shadow
+                  filter:
+                    "drop-shadow(0 -5px 7px rgba(15, 10, 7, 0.34)) drop-shadow(0 16px 24px rgba(15, 10, 7, 0.18))",
+                }}
               >
-                <defs>
-                  <linearGradient id="leatherFrontBody" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2c2521" />
-                    <stop offset="45%" stopColor="#1c1715" />
-                    <stop offset="100%" stopColor="#120f0e" />
-                  </linearGradient>
-                  <linearGradient id="leatherTopEdge" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="rgba(214,179,112,0.22)" />
-                    <stop offset="50%" stopColor="rgba(255,255,255,0.32)" />
-                    <stop offset="100%" stopColor="rgba(214,179,112,0.22)" />
-                  </linearGradient>
-                </defs>
-
-                {/* Sculpted leather card pocket with smooth center thumb-cutout */}
-                <path
-                  d="M 22 14 L 136 14 C 154 14, 162 36, 190 36 C 218 36, 226 14, 244 14 L 358 14 C 369 14, 376 21, 376 32 L 376 124 C 376 138, 365 150, 350 150 L 30 150 C 15 150, 4 138, 4 124 L 4 32 C 4 21, 11 14, 22 14 Z"
-                  fill="url(#leatherFrontBody)"
-                  stroke="url(#leatherTopEdge)"
-                  strokeWidth="1.2"
+                <img
+                  src={WALLET_FRONT_IMAGE}
+                  alt=""
+                  draggable={false}
+                  className="w-full h-full object-contain select-none"
+                  style={{ clipPath: "inset(40% 8.5% 23% 8.5%)" }}
                 />
-
-                {/* Warm tan saddle-stitch perimeter seam */}
-                <path
-                  d="M 25 23 L 133 23 C 150 23, 159 44, 190 44 C 221 44, 230 23, 247 23 L 355 23 C 362 23, 367 28, 367 35 L 367 122 C 367 132, 359 140, 348 140 L 32 140 C 21 140, 13 132, 13 122 L 13 35 C 13 28, 18 23, 25 23 Z"
-                  stroke="rgba(201,155,99,0.48)"
-                  strokeWidth="1.1"
-                  strokeDasharray="4.5 4.5"
-                />
-
-                {/* Subtle diagonal leather pocket crease for tactile depth */}
-                <path
-                  d="M 14 78 Q 190 92 366 78"
-                  stroke="rgba(255,255,255,0.06)"
-                  strokeWidth="1"
-                />
-              </svg>
-
-              {/* Debossed Metallic Wallet Stamp */}
-              <div className="absolute inset-x-0 bottom-7 flex flex-col items-center justify-center text-center">
-                <span className="text-[11px] font-semibold tracking-[0.28em] uppercase text-[#e6d5b8]/90">
-                  Fintellec
-                </span>
-                <span className="text-[9.5px] sm:text-[10px] font-mono text-stone-400 mt-0.5">
-                  {stage === "idle" ? "Hover to inspect · Click any card" : "Drawing card…"}
+              </div>
+              <div className="absolute inset-x-0 top-[66.4%] flex justify-center px-6">
+                <span className="inline-flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] font-medium tracking-[0.015em] text-[#cbb69f]/90">
+                  <Mouse size={11} strokeWidth={1.8} className="text-[#cbb69f]" />
+                  <span>
+                    {stage !== "idle"
+                      ? "Drawing card…"
+                      : flippedCardIndex !== null
+                        ? "Click card to return to wallet"
+                        : isDraggingUI
+                          ? "Release to swap card"
+                          : "Hover to inspect · Click any card"}
+                  </span>
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Bottom Clean Card Deck Selector */}
-          <div className="relative z-20 grid grid-cols-4 gap-2 pt-4 border-t border-slate-300/60">
+          {/* Bottom Clean Card Deck Selector Tabs */}
+          <div className="relative z-20 grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-slate-100">
             {deck.map((card, idx) => {
               const active = frontIndex === idx;
               return (
@@ -571,29 +1109,27 @@ export function WalletLoginPage() {
                   key={card.id}
                   type="button"
                   onClick={() => focusCard(idx)}
-                  className={`text-left px-2.5 py-2 rounded-xl transition-colors ${
+                  aria-pressed={active}
+                  className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
                     active
-                      ? "bg-white text-slate-950 shadow-2xs border border-slate-200/90"
-                      : "text-slate-600 hover:bg-white/60 hover:text-slate-950 border border-transparent"
+                      ? "bg-[#0b0e0d] text-white border-[#0b0e0d] shadow-sm"
+                      : "bg-white text-slate-600 border-slate-200/90 hover:border-slate-400 hover:text-slate-950"
                   }`}
                 >
-                  <div className="h-1 w-full rounded-full bg-slate-200 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-colors ${
-                        active ? "bg-slate-950 w-full" : "bg-transparent w-0"
-                      }`}
+                  {active && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0"
+                      aria-hidden="true"
                     />
-                  </div>
-                  <div className="text-[11px] font-semibold truncate mt-1.5">
-                    {card.shortLabel}
-                  </div>
+                  )}
+                  <span className="truncate">{card.shortLabel}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* RIGHT RAIL — Crisp Editorial Sign In / Create Account (Always side-by-side at >= 768px) */}
+        {/* RIGHT RAIL — Crisp Editorial Sign In / Create Account */}
         <div
           data-testid="auth-form-panel"
           className="md:col-span-6 lg:col-span-5 bg-white px-6 sm:px-10 lg:px-14 py-8 sm:py-10 flex flex-col justify-between gap-6"
@@ -623,7 +1159,7 @@ export function WalletLoginPage() {
                         setMode(tab.id);
                         setError("");
                       }}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                         selected
                           ? "bg-white text-slate-950 shadow-2xs"
                           : "text-slate-600 hover:text-slate-950"
@@ -646,19 +1182,19 @@ export function WalletLoginPage() {
                 {mode === "signin" ? (
                   <>
                     Pick up your{" "}
-                    <em className="editorial-serif font-normal">wallet.</em>
+                    <em className="editorial-serif italic font-normal">wallet.</em>
                   </>
                 ) : (
                   <>
                     Craft your{" "}
-                    <em className="editorial-serif font-normal">money pass.</em>
+                    <em className="editorial-serif italic font-normal">money pass.</em>
                   </>
                 )}
               </h1>
               <p className="text-sm text-slate-600 leading-relaxed">
                 {mode === "signin"
                   ? "Sign in to draw your Titanium Pass from the wallet and flip straight into your dashboard."
-                  : "Enter your allowance once—your metallic cards update live in the wallet on the left."}
+                  : "Enter your monthly budget once—your cards update live on the left."}
               </p>
             </div>
 
@@ -667,7 +1203,7 @@ export function WalletLoginPage() {
               type="button"
               disabled={googleBusy || stage !== "idle"}
               onClick={handleGoogleSignIn}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white text-slate-900 border border-slate-300 hover:border-slate-950 text-xs font-semibold transition-colors whitespace-nowrap disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white text-slate-900 border border-slate-200 hover:border-slate-950 text-xs font-semibold transition-colors whitespace-nowrap disabled:opacity-50 cursor-pointer"
             >
               <GoogleMark className="h-4 w-4 shrink-0" />
               <span>
@@ -681,7 +1217,7 @@ export function WalletLoginPage() {
 
             <div className="flex items-center gap-3 text-[11px] text-slate-400">
               <span className="h-px flex-1 bg-slate-200" />
-              <span>or continue with your pass</span>
+              <span>or sign in with email</span>
               <span className="h-px flex-1 bg-slate-200" />
             </div>
 
@@ -691,29 +1227,43 @@ export function WalletLoginPage() {
                 <>
                   <label className="block space-y-1.5">
                     <span className="text-xs font-medium text-slate-700">Email address</span>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setError("");
-                      }}
-                      placeholder="ayushman@college.edu"
-                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
-                    />
+                    <div className="relative flex items-center">
+                      <Mail
+                        size={15}
+                        className="pointer-events-none absolute left-3.5 text-slate-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          setError("");
+                        }}
+                        placeholder="ayushman@college.edu"
+                        className="w-full rounded-xl border border-slate-200 pl-10 pr-3.5 py-2.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:outline-none transition-colors"
+                      />
+                    </div>
                   </label>
                   <label className="block space-y-1.5">
                     <span className="text-xs font-medium text-slate-700">Name on card</span>
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        setError("");
-                      }}
-                      placeholder="Ayushman Gupta"
-                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
-                    />
+                    <div className="relative flex items-center">
+                      <CreditCard
+                        size={15}
+                        className="pointer-events-none absolute left-3.5 text-slate-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          setError("");
+                        }}
+                        placeholder="Ayushman Gupta"
+                        className="w-full rounded-xl border border-slate-200 pl-10 pr-3.5 py-2.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:outline-none transition-colors"
+                      />
+                    </div>
                   </label>
                 </>
               ) : (
@@ -791,7 +1341,7 @@ export function WalletLoginPage() {
               <button
                 type="submit"
                 disabled={stage !== "idle"}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#070b14] text-white text-sm font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
               >
                 <span>
                   {stage !== "idle"
@@ -804,15 +1354,15 @@ export function WalletLoginPage() {
               </button>
             </form>
 
-            <p className="text-[11px] text-slate-500 flex items-center gap-2 pt-2">
+            <p className="text-[11px] text-slate-500 flex items-center gap-2 pt-1">
               <ShieldCheck size={14} className="text-teal-700 shrink-0" />
-              <span>Private ledger · No bank passwords ever requested.</span>
+              <span>Private &amp; secure · We never ask for bank passwords.</span>
             </p>
           </div>
         </div>
       </section>
 
-      {/* VOILA — Drawn Card Flips in 3D & Unfolds Directly Into the Dashboard Preview */}
+      {/* Drawn Card Unfolds Cleanly Into Dashboard Workspace */}
       {stage === "unfolding" && (
         <div
           role="status"
@@ -835,24 +1385,23 @@ export function WalletLoginPage() {
               </span>
             </div>
 
-            {/* Live Unfolding KPI Strip mirroring the Dashboard */}
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-2xl bg-slate-950 text-white p-4">
-                <div className="text-[11px] text-slate-400">Monthly pool</div>
+                <div className="text-[11px] text-slate-400">Monthly budget</div>
                 <div className="font-mono text-lg font-semibold tabular-nums mt-1">
-                  {primaryCard.metricValue}
+                  {deck[0].metricValue}
                 </div>
               </div>
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-                <div className="text-[11px] text-slate-500">Safe daily pace</div>
+                <div className="text-[11px] text-slate-500">Safe per day</div>
                 <div className="font-mono text-lg font-semibold text-teal-700 tabular-nums mt-1">
-                  {primaryCard.secondaryValue}
+                  {deck[0].secondaryValue}
                 </div>
               </div>
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-                <div className="text-[11px] text-slate-500">Monthly guardrails</div>
+                <div className="text-[11px] text-slate-500">Category budgets</div>
                 <div className="font-mono text-lg font-semibold text-slate-950 mt-1">
-                  5 caps ready
+                  5 budgets ready
                 </div>
               </div>
             </div>

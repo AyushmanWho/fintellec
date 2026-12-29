@@ -247,8 +247,8 @@ export function ChoiceMotionCard({
             </div>
 
             <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-              <span>Free room tested: {formatINR(breathingRoom)}</span>
-              <span>{activeBeat.pace === "split" ? "3-month split" : "Single swipe"}</span>
+              <span>Budget checked: {formatINR(breathingRoom)}</span>
+              <span>{activeBeat.pace === "split" ? "3-month split" : "Pay all at once"}</span>
             </div>
           </div>
 

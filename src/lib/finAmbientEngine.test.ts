@@ -85,9 +85,9 @@ test("buildHoverFinNudge produces tailored micro-insights for hovered KPIs, char
   }
 });
 
-test("resolveFinBarPresentation defaults to FIN · Live Ledger and reacts to listening and hover", () => {
+test("resolveFinBarPresentation defaults to FIN · Ready and reacts to listening and hover", () => {
   const idle = resolveFinBarPresentation({ speaking: false, focused: false });
-  assert.equal(idle.contextLabel, "FIN · Live Ledger");
+  assert.equal(idle.contextLabel, "FIN · Ready");
   assert.equal(idle.isHighlighted, false);
 
   const focused = resolveFinBarPresentation({ speaking: true, focused: true });

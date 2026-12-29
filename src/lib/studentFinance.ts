@@ -69,7 +69,7 @@ export const DEFAULT_SESSION: StudentSession = {
     },
     {
       id: "e4",
-      title: "Saved in safety cushion",
+      title: "Emergency savings",
       category: "cushion",
       amount: 3000,
       dateLabel: "Auto-saved",
@@ -92,8 +92,8 @@ export const DEFAULT_SESSION: StudentSession = {
     },
     {
       id: "g3",
-      title: "Untouchable safety cushion",
-      subtitle: "Breathing room for unexpected bills",
+      title: "Emergency savings",
+      subtitle: "Money saved for unexpected bills",
       saved: 8500,
       target: 12000,
     },
@@ -103,9 +103,9 @@ export const DEFAULT_SESSION: StudentSession = {
 
 export const STORY_CHAPTERS = [
   { id: "top", index: "01", label: "The Coin" },
-  { id: "student-life", index: "02", label: "Monthly Pool" },
+  { id: "student-life", index: "02", label: "Monthly Budget" },
   { id: "the-choice", index: "03", label: "The Pause" },
-  { id: "your-plans", index: "04", label: "Three Vaults" },
+  { id: "your-plans", index: "04", label: "Savings Goals" },
   { id: "why-fintellec", index: "05", label: "Clarity" },
   { id: "your-direction", index: "06", label: "Gullak" },
 ] as const;
@@ -226,11 +226,11 @@ export function evaluateChoiceImpact(input: ChoiceImpactInput): ChoiceImpactResu
 
   let verdict: string;
   if (input.pace === "now") {
-    verdict = `Paying ${formatINR(safeCost)} upfront leaves ${formatINR(remainingAfterChoice)} (${formatINR(dailyAfterChoice)}/day for ${safeDays}d) and slows "${input.affectedGoal}" by ~${weeksDelay} ${weeksDelay === 1 ? "week" : "weeks"}.`;
+    verdict = `Paying ${formatINR(safeCost)} now leaves ${formatINR(remainingAfterChoice)} (${formatINR(dailyAfterChoice)}/day for ${safeDays}d) and slows "${input.affectedGoal}" by ~${weeksDelay} ${weeksDelay === 1 ? "week" : "weeks"}.`;
   } else if (input.pace === "split") {
-    verdict = `Pacing "${title}" at ${formatINR(outflowThisMonth)}/mo keeps ${formatINR(remainingAfterChoice)} (${formatINR(dailyAfterChoice)}/day) in your pocket so "${input.affectedGoal}" stays on track.`;
+    verdict = `Splitting "${title}" at ${formatINR(outflowThisMonth)}/mo keeps ${formatINR(remainingAfterChoice)} (${formatINR(dailyAfterChoice)}/day) available so "${input.affectedGoal}" stays on track.`;
   } else {
-    verdict = `Waiting 15 days on "${title}" keeps all ${formatINR(input.breathingRoom)} of your breathing room intact and protects "${input.affectedGoal}".`;
+    verdict = `Waiting 15 days on "${title}" keeps all ${formatINR(input.breathingRoom)} safe and protects "${input.affectedGoal}".`;
   }
 
   return {
@@ -341,7 +341,7 @@ export const HERO_COIN_MOMENTS: readonly HeroCoinMoment[] = [
   { index: 3, amount: 2400, label: "Fest concert pass", category: "Events" },
   { index: 4, amount: 4200, label: "Design cohort", category: "Learn" },
   { index: 5, amount: 6000, label: "Goa split", category: "Explore" },
-  { index: 6, amount: 3000, label: "Safety cushion", category: "Keep back" },
+  { index: 6, amount: 3000, label: "Emergency Fund", category: "Save" },
   { index: 7, amount: 1850, label: "Books & lab prints", category: "Learn" },
   { index: 8, amount: 4800, label: "Hostel mess fee", category: "Living" },
   { index: 9, amount: 900, label: "Weekend bowling", category: "Outings" },
@@ -398,13 +398,13 @@ export function computeMonthDaySnapshot(day: number): MonthDaySnapshot {
   let statusLabel: string;
   if (remainingPct >= 50) {
     statusTone = "calm";
-    statusLabel = "Plenty of breathing room";
+    statusLabel = "Plenty of budget left";
   } else if (remainingPct >= 20) {
     statusTone = "tight";
-    statusLabel = "Pace tightening";
+    statusLabel = "Spending getting tight";
   } else {
     statusTone = "squeeze";
-    statusLabel = "End-of-month squeeze";
+    statusLabel = "Budget running low";
   }
 
   return {

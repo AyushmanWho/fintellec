@@ -86,23 +86,23 @@ export const MONEY_MODE_OPTIONS: readonly MoneyModeOption[] = [
   },
   {
     profession: "Sole Proprietor",
-    tagline: "Freelance retainers & steady runway",
+    tagline: "Freelance income & steady savings",
     defaultPool: 45000,
     defaultCampus: "Independent Studio",
     defaultAvatar: "notionists",
   },
   {
     profession: "Business",
-    tagline: "Operating cashflow & growth caps",
+    tagline: "Monthly costs & growth budgets",
     defaultPool: 85000,
     defaultCampus: "Founder Desk",
     defaultAvatar: "avataaars",
   },
   {
     profession: "Other",
-    tagline: "Custom personal budget & flexible pace",
+    tagline: "Personal budget & flexible daily limits",
     defaultPool: 25000,
-    defaultCampus: "Personal Ledger",
+    defaultCampus: "Personal Budget",
     defaultAvatar: "bottts",
   },
 ] as const;
@@ -156,8 +156,8 @@ export function computeBigRevealInsight(
 
   const finSummary =
     repeat30DaySharePct >= 25
-      ? `${label} looks small once, yet doing this 15 times consumes ${repeat30DaySharePct}% (₹${repeat15DayProjection.toLocaleString("en-IN")}) of your month.`
-      : `${label} trims your safe daily pace to ₹${safeDailyAfter.toLocaleString("en-IN")}/day, leaving ₹${remainingPool.toLocaleString("en-IN")} protected for the month.`;
+      ? `${label} looks small once, yet doing this 15 times uses ${repeat30DaySharePct}% (₹${repeat15DayProjection.toLocaleString("en-IN")}) of your month.`
+      : `${label} brings your daily spend limit to ₹${safeDailyAfter.toLocaleString("en-IN")}/day, keeping ₹${remainingPool.toLocaleString("en-IN")} safe for the month.`;
 
   return {
     expenseAmount,

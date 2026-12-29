@@ -192,6 +192,7 @@ export function SiteLayout() {
   };
 
   const isOnboarding = location.pathname === "/onboarding";
+  const isFullBleedAuth = isOnboarding || location.pathname === "/signin";
 
   return (
     <>
@@ -199,8 +200,8 @@ export function SiteLayout() {
         Skip to content
       </a>
 
-      {/* Awwwards-Inspired Clean Editorial Top Bar (hidden on full-bleed Onboarding) */}
-      {!isOnboarding && (
+      {/* Awwwards-Inspired Clean Editorial Top Bar (hidden on full-bleed Auth/Onboarding) */}
+      {!isFullBleedAuth && (
       <header
         ref={topHeaderRef}
         className={`aww-header ${onDarkBand ? "aww-header--on-dark" : ""}`}
@@ -341,7 +342,7 @@ export function SiteLayout() {
                     <Check size={12} /> iOS 17+ &amp; macOS Sonoma
                   </span>
                   <b>Explore the Apple Experience</b>
-                  <small>Preview the 5-second consequence check and monthly rupee map.</small>
+                  <small>Preview the spending check and monthly budget view.</small>
                 </div>
                 <ArrowRight size={16} />
               </PageTransitionLink>

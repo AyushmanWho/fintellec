@@ -228,7 +228,7 @@ export function BankSafeStation({
   const dialTex = useMemo(() => createDialTexture(), []);
   const unlockedTex = useMemo(() => createKeypadTexture(true), []);
   const lockedTex = useMemo(() => createKeypadTexture(false), []);
-  const vaultPlaqueTex = useMemo(() => createBrassPlaqueTexture("RESERVE VAULT", 22), []);
+  const vaultPlaqueTex = useMemo(() => createBrassPlaqueTexture("SAVINGS VAULT", 22), []);
   const tripGoalTex = useMemo(() => createGoalCardTexture("GOA TRIP", "#0f766e"), []);
   const emergencyGoalTex = useMemo(() => createGoalCardTexture("EMERGENCY", "#1d4ed8"), []);
 

@@ -30,8 +30,8 @@ const APP_PREVIEW_MOMENTS = [
     leftAmount: 3500,
     perDay: 250,
     consequence:
-      "One choice can move another goal: paying ₹8,500 all at once pulls from your trip vault and shifts it back by 3 weeks.",
-    goalImpact: "Pacing over 3 months keeps ₹6,200 breathing room",
+      "One choice can move another goal: paying ₹8,500 all at once takes from your trip savings and pushes it back by 3 weeks.",
+    goalImpact: "Splitting over 3 months leaves ₹6,200 in your budget",
   },
   {
     id: "cohort",
@@ -43,8 +43,8 @@ const APP_PREVIEW_MOMENTS = [
     leftAmount: 6500,
     perDay: 464,
     consequence:
-      "Every rupee has a place to go: trimming ₹2,000 from impulse orders funds this course without touching your cushion.",
-    goalImpact: "Safety cushion stays 100% intact",
+      "Every rupee has a place to go: cutting ₹2,000 from extra orders pays for this course without touching your emergency savings.",
+    goalImpact: "Emergency savings stay 100% safe",
   },
 ] as const;
 
@@ -112,15 +112,15 @@ export function OurAppPage() {
             <div className="app-preview-main-card">
               <div className="app-preview-balance-row">
                 <div>
-                  <small>Monthly pool</small>
+                  <small>Monthly budget</small>
                   <strong>₹25,000</strong>
                 </div>
                 <div>
-                  <small>Breathing room left</small>
+                  <small>Money left</small>
                   <strong className="mint-text">{formatINR(activeMoment.leftAmount)}</strong>
                 </div>
                 <div>
-                  <small>Safe daily pace</small>
+                  <small>Safe per day</small>
                   <strong>{formatINR(activeMoment.perDay)}/day</strong>
                 </div>
               </div>
@@ -162,14 +162,14 @@ export function OurAppPage() {
                   <b>{activeMoment.funPct}%</b>
                 </span>
                 <span>
-                  <i className="mint-dot mint-dot--cushion" /> Cushion
+                  <i className="mint-dot mint-dot--cushion" /> Emergency
                   <b>{activeMoment.cushionPct}%</b>
                 </span>
               </div>
             </div>
 
             <div className="app-preview-side-card">
-              <small>5-second trade-off check</small>
+              <small>Before you buy</small>
               <h3>
                 One choice can move <em className="editorial-serif">another goal.</em>
               </h3>
@@ -194,8 +194,8 @@ export function OurAppPage() {
             A map on the 1st, <em className="editorial-serif">calm on the 28th.</em>
           </h3>
           <p>
-            The day your allowance or stipend lands, Fintellec divides it into Living, Learning,
-            Outings, and your untouchable Cushion—so you never guess what is safe to spend.
+            The day your allowance or stipend arrives, Fintellec splits it into Living, Learning,
+            Outings, and your Emergency Savings—so you always know what is safe to spend.
           </p>
         </div>
         <div className="principle-cell">
@@ -204,18 +204,18 @@ export function OurAppPage() {
             Built for how campus months <em className="editorial-serif">actually move.</em>
           </h3>
           <p>
-            Courses, metro rides, late-night food, and weekend trips all share one pool. Log a
-            spend in one tap and watch your daily pace adjust automatically.
+            Courses, metro rides, late-night food, and weekend trips all share one budget. Add an
+            expense in one tap and see your daily limit update right away.
           </p>
         </div>
         <div className="principle-cell">
           <span className="principle-index">One choice can move another goal</span>
           <h3>
-            See the trade-off <em className="editorial-serif">before you tap pay.</em>
+            See how it affects your budget <em className="editorial-serif">before you pay.</em>
           </h3>
           <p>
-            Before a big purchase leaves your account, check whether paying upfront or pacing it
-            keeps your semester trip and laptop upgrade on schedule.
+            Before a big purchase leaves your account, check whether paying all at once or splitting
+            it keeps your trip and laptop goal on track.
           </p>
         </div>
       </section>
@@ -232,9 +232,8 @@ export function FounderPage() {
           Built from the middle of student life—<em className="editorial-serif">not a boardroom.</em>
         </h1>
         <p>
-          Fintellec started with a simple observation: students don’t struggle with money because
-          they lack discipline. They struggle because every financial tool built for them feels like
-          an accounting textbook or a rear-view mirror.
+          Fintellec started with a simple idea: students don’t struggle with money because they lack
+          discipline. They struggle because most money apps feel like a boring spreadsheet.
         </p>
       </header>
 
@@ -262,8 +261,8 @@ export function FounderPage() {
               <h2>Student life is full of moving parts</h2>
               <p>
                 A new course, a laptop upgrade, a weekend away with friends, and everyday campus
-                spending all draw from the same monthly pool. Traditional banking apps only show a
-                list of past UPI transactions after your balance has already hit zero.
+                spending all come from the same monthly budget. Normal bank apps only show past
+                payments after your money has already run out.
               </p>
             </div>
           </section>
@@ -273,8 +272,8 @@ export function FounderPage() {
               <h2>One choice can move another goal</h2>
               <p>
                 Nobody wakes up excited to maintain a budget spreadsheet. What students actually
-                need is a calm five-second pause before they spend—showing how today’s purchase
-                touches the trip or upgrade they’ve been saving for.
+                need is a quick check before they spend—showing how today’s buy affects the trip or
+                upgrade they’ve been saving for.
               </p>
             </div>
           </section>
@@ -332,8 +331,8 @@ export function ContactUsPage() {
             </a>
           </p>
           <p>
-            Based in New Delhi · Built for students across India managing real monthly pools, trips,
-            and shared expenses.
+            Based in New Delhi · Built for students across India managing real monthly budgets,
+            trips, and shared expenses.
           </p>
           <PageTransitionLink className="primary-cta" href="/signin">
             Open Web App <ArrowRight size={15} />

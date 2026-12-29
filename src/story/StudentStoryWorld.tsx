@@ -47,7 +47,7 @@ const StudentStoryWorld = memo(function StudentStoryWorld() {
           </h2>
           <p>
             A new course, a laptop upgrade, a weekend trip with friends, and everyday coffee or
-            metro rides all pull from the same monthly pool—long before the month is over.
+            metro rides all pull from the same monthly budget—long before the month is over.
           </p>
 
           <MonthlyPoolMotionCard
@@ -69,8 +69,8 @@ const StudentStoryWorld = memo(function StudentStoryWorld() {
             One choice can move <em className="editorial-serif">another goal.</em>
           </h2>
           <p>
-            Watch how paying ₹8,500 upfront drops your daily room to ₹7/day and stalls your Goa
-            trip—while pacing the exact same purchase keeps the month steady.
+            Watch how paying ₹8,500 all at once drops your daily limit to ₹7/day and stalls your
+            Goa trip—while splitting the exact same buy keeps the month steady.
           </p>
 
           <ChoiceMotionCard onCarryToDashboard={handleCarryToDashboard} />

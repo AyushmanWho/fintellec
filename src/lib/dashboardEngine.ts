@@ -359,15 +359,15 @@ export function createInitialDashboardState(now: Date = new Date()): DashboardSt
     notifications: [
       {
         id: "notif-1",
-        title: "Budget headroom looking sharp",
-        body: "You've used 51% of your monthly category budgets with comfortable breathing room.",
+        title: "Budgets looking good",
+        body: "You've used 51% of your monthly budgets with plenty of room left.",
         read: false,
         timestamp: "12m ago",
       },
       {
         id: "notif-2",
         title: "3-Day tracking streak active",
-        body: "Keep logging your spends daily to unlock the 7-Day Streak badge and lift your Financial IQ.",
+        body: "Add expenses daily to unlock the 7-Day Streak badge and raise your Money Score.",
         read: false,
         timestamp: "2h ago",
       },
@@ -502,13 +502,13 @@ export function computeCategoryBreakdown(
     const headroomPct = Math.max(0, 100 - usedPct);
 
     let status: CategorySpendRow["status"] = "Healthy";
-    let headroomMessage = `Comfortably within budget — ${headroomPct}% headroom.`;
+    let headroomMessage = `On track — ${headroomPct}% left.`;
     if (spent > budget.limit) {
       status = "Over";
-      headroomMessage = `Exceeded by ${formatINR(spent - budget.limit)} this month.`;
+      headroomMessage = `Over limit by ${formatINR(spent - budget.limit)} this month.`;
     } else if (usedPct >= 80) {
       status = "Watch";
-      headroomMessage = `Approaching cap — ${headroomPct}% headroom left.`;
+      headroomMessage = `Almost full — ${headroomPct}% left.`;
     }
 
     return {
@@ -600,19 +600,19 @@ export function computeFinancialIQ(state: DashboardState, now: Date = new Date()
 
   const suggestions: string[] = [];
   if (goalMomentum < 40) {
-    suggestions.push("Create a goal or contribute regularly to give your savings a clear destination.");
+    suggestions.push("Create a goal or add money regularly so your savings have a clear target.");
   }
   if (budgetHealth < 80) {
-    suggestions.push("Tighten categories nearing 80% usage to keep your monthly headroom intact.");
+    suggestions.push("Cut back on categories near 80% so you don't go over your monthly limit.");
   }
   if (savingsConsistency < 60) {
-    suggestions.push("Move 20% of your allowance into Wallet Savings on reset day before spending.");
+    suggestions.push("Move 20% of your budget into Savings on reset day before you start spending.");
   }
   if (!state.wallet.pinHash) {
-    suggestions.push("Set a 4-digit Wallet PIN to protect transfers and unlock the Fortress badge.");
+    suggestions.push("Set a 4-digit Wallet PIN to lock transfers and unlock the PIN Lock badge.");
   }
   if (suggestions.length === 0) {
-    suggestions.push("Your financial habits are well balanced — consider automating a ₹2,000 monthly SIP.");
+    suggestions.push("Your money habits look great — try setting up a ₹2,000 monthly SIP.");
   }
 
   return {
@@ -928,25 +928,25 @@ export function computeMonthlyReport(state: DashboardState, now: Date = new Date
   const recommendations: string[] = [];
   if (top && top.spent > 0) {
     recommendations.push(
-      `${top.budget.name} led your month at ${formatINR(top.spent)} (${top.usedPct}% of its ${formatINR(top.budget.limit)} cap).`,
+      `${top.budget.name} was your biggest spend at ${formatINR(top.spent)} (${top.usedPct}% of its ${formatINR(top.budget.limit)} limit).`,
     );
   } else {
-    recommendations.push("Log your daily spends to unlock category-level trend detection.");
+    recommendations.push("Add your daily expenses to see clear spending trends.");
   }
   recommendations.push(
     overview.savingsRatePct >= 20
-      ? `Healthy ${overview.savingsRatePct}% savings ratio (${formatINR(overview.savings)}) — route a slice into your top goal vault or SIP.`
-      : `Your savings ratio is ${overview.savingsRatePct}%. Trimming ₹1,000 from non-essential categories lifts it immediately.`,
+      ? `Great job saving ${overview.savingsRatePct}% (${formatINR(overview.savings)}) — move a part into your top goal or investment.`
+      : `You saved ${overview.savingsRatePct}% this month. Cutting ₹1,000 from optional spends boosts it quickly.`,
   );
   const nearestGoal = state.goals.find((g) => g.saved < g.target);
   if (nearestGoal) {
     const gap = nearestGoal.target - nearestGoal.saved;
     const suggested = Math.min(gap, Math.max(500, Math.round(overview.savings * 0.25)));
     recommendations.push(
-      `Directing ${formatINR(suggested)} toward "${nearestGoal.title}" closes the remaining ${formatINR(gap)} faster.`,
+      `Moving ${formatINR(suggested)} toward "${nearestGoal.title}" helps cover the remaining ${formatINR(gap)} faster.`,
     );
   } else {
-    recommendations.push("All active goals are funded — set a fresh savings target for next semester.");
+    recommendations.push("All active goals are complete — set a new savings goal next.");
   }
 
   return {
@@ -1039,7 +1039,7 @@ export function computeAchievementsAndCompletion(
     {
       id: "fortress",
       icon: "shield",
-      title: "Fortress",
+      title: "PIN Lock",
       description: "Secured your wallet with a PIN.",
       earned: Boolean(state.wallet.pinHash),
     },
@@ -1107,7 +1107,7 @@ export function searchDashboard(state: DashboardState, rawQuery: string): QuickS
         id: `bud:${b.id}`,
         kind: "budget",
         title: `${b.icon} ${b.name} budget`,
-        subtitle: `Monthly cap`,
+        subtitle: `Monthly limit`,
         amount: b.limit,
         targetTab: "analytics",
       });
@@ -1212,10 +1212,10 @@ export function computeCategoryPieSlices(categories: CategorySpendRow[]): PieSli
 
 export function computeWalletMixSlices(wallet: WalletState): PieSliceItem[] {
   const raw = [
-    { id: "available", label: "Available", amount: Math.max(0, wallet.available), secondary: "Ready to spend or route", color: "#0f172a" },
-    { id: "savings", label: "Savings", amount: Math.max(0, wallet.savings), secondary: "Protected monthly reserve", color: "#0d9488" },
-    { id: "investment", label: "Investment", amount: Math.max(0, wallet.investment), secondary: "Allocated to SIPs & funds", color: "#14b8a6" },
-    { id: "goalsReserve", label: "Goals Reserve", amount: Math.max(0, wallet.goalsReserve), secondary: "Earmarked for goal vaults", color: "#475569" },
+    { id: "available", label: "Available", amount: Math.max(0, wallet.available), secondary: "Ready to spend", color: "#0f172a" },
+    { id: "savings", label: "Savings", amount: Math.max(0, wallet.savings), secondary: "Protected monthly savings", color: "#0d9488" },
+    { id: "investment", label: "Investment", amount: Math.max(0, wallet.investment), secondary: "Invested in SIPs & funds", color: "#14b8a6" },
+    { id: "goalsReserve", label: "Saved for Goals", amount: Math.max(0, wallet.goalsReserve), secondary: "Set aside for goals", color: "#475569" },
   ].filter((b) => b.amount > 0);
   const total = raw.reduce((sum, b) => sum + b.amount, 0);
   if (total <= 0) return [];

@@ -244,7 +244,7 @@ export function MonthlyPoolMotionCard({
   }, [snapshot.triggeredEvents]);
 
   const isCharging = chargePhase === "charging" && chargeRatio < 0.98;
-  const activeStatusLabel = isCharging ? "Crediting monthly pool" : snapshot.statusLabel;
+  const activeStatusLabel = isCharging ? "Loading monthly budget" : snapshot.statusLabel;
 
   return (
     <div
@@ -261,7 +261,7 @@ export function MonthlyPoolMotionCard({
           <div className="flex items-center justify-between gap-2.5">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 leading-none whitespace-nowrap">
-                <span>Campus Pool Ledger</span>
+                <span>Monthly Budget</span>
                 <span aria-hidden="true">·</span>
                 <span style={{ color: isPlaying ? "#5fe3c6" : "#94a3b8" }}>
                   {isPlaying ? "Auto" : "Paused"}
@@ -336,7 +336,7 @@ export function MonthlyPoolMotionCard({
           <div className="flex items-end justify-between gap-4 pb-3 border-b border-dashed border-slate-300/90">
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500 leading-none">
-                {isCharging ? "Loading monthly allowance" : "Remaining balance"}
+                {isCharging ? "Loading monthly budget" : "Money left"}
               </div>
               <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
                 <strong
@@ -408,7 +408,7 @@ export function MonthlyPoolMotionCard({
           {/* Live Itemized Thermal Receipt Lines (with dotted leader & category indicator) */}
           <div className="mt-3.5 pb-3 border-b border-dashed border-slate-300/90" aria-live="polite">
             <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 mb-2">
-              <span>Itemized cart bill</span>
+              <span>Monthly expenses</span>
               <span className="tabular-nums text-slate-500">
                 {snapshot.triggeredEvents.length} of {MONTH_TIMELINE_EVENTS.length} items
               </span>
@@ -421,7 +421,7 @@ export function MonthlyPoolMotionCard({
                     <span className="h-3 w-[2.5px] rounded-full bg-[#1f9d85] shrink-0" />
                     <span className="text-slate-400 shrink-0">D01</span>
                     <span className="font-medium truncate">
-                      {isCharging ? "Cart pool coin crediting..." : "Monthly pool coin credited"}
+                      {isCharging ? "Loading monthly budget..." : "Monthly budget added"}
                     </span>
                   </span>
                   <span

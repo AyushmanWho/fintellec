@@ -444,7 +444,7 @@ export function NewUserOnboarding() {
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[11px] font-bold tracking-wide text-teal-300">
-                          FIN · Your money copilot
+                          FIN · Your money helper
                         </span>
                         <button
                           type="button"
@@ -690,12 +690,12 @@ export function NewUserOnboarding() {
                   Shape Your Space.
                 </h1>
                 <p className="text-sm text-slate-600">
-                  Set your monthly pool and pick a cartoon character for your wallet pass.
+                  Set your monthly budget and pick an avatar.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-slate-700">Money Mode</span>
+                <span className="text-xs font-semibold text-slate-700">Account type</span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {MONEY_MODE_OPTIONS.map((opt) => {
                     const active = profession === opt.profession;
@@ -728,7 +728,7 @@ export function NewUserOnboarding() {
               <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-2xs">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-700">
-                    Monthly allowance / pool
+                    Monthly budget
                   </span>
                   <span className="font-mono text-xl font-bold text-[#0f5446] tabular-nums">
                     {formatINR(monthlyPool)}
@@ -762,7 +762,7 @@ export function NewUserOnboarding() {
                 </div>
 
                 <label className="block space-y-1 pt-1">
-                  <span className="text-xs font-semibold text-slate-700">Campus / label</span>
+                  <span className="text-xs font-semibold text-slate-700">City or college</span>
                   <input
                     type="text"
                     value={campus}
@@ -778,7 +778,7 @@ export function NewUserOnboarding() {
               <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-2xs">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-semibold text-slate-800">Cartoon character PFP</span>
+                    <span className="text-xs font-semibold text-slate-800">Choose an avatar</span>
                     <p className="text-[11px] text-slate-500">
                       {CARTOON_AVATAR_META[avatarStyle]?.label ?? "Explorer"} selected
                     </p>
@@ -823,7 +823,7 @@ export function NewUserOnboarding() {
                 onClick={() => setPhase({ kind: "step", step: 3 })}
                 className="w-full py-3.5 rounded-xl bg-[#0f5446] text-white text-sm font-semibold hover:bg-[#0b4237] transition-colors shadow-[0_10px_24px_-10px_rgba(15,84,70,0.6)] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Continue to Final Reveal</span>
+                <span>Next: See Your Monthly View</span>
                 <ChevronRight size={17} />
               </button>
             </div>
@@ -836,10 +836,10 @@ export function NewUserOnboarding() {
             <div className="lg:col-span-6 space-y-5">
               <div className="space-y-2">
                 <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
-                  One Expense. One Big Reveal.
+                  One Expense. One Quick Preview.
                 </h1>
                 <p className="text-sm text-slate-600">
-                  Pick a small everyday spend or enter your own to see what your month’s been hiding.
+                  Pick an everyday expense or add your own to see how it affects your month.
                 </p>
               </div>
 
@@ -878,7 +878,7 @@ export function NewUserOnboarding() {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="sm:col-span-2 block space-y-1">
-                  <span className="text-[11px] font-semibold text-slate-600">Spend title</span>
+                  <span className="text-[11px] font-semibold text-slate-600">Expense name</span>
                   <input
                     type="text"
                     value={expenseTitle}
@@ -924,10 +924,10 @@ export function NewUserOnboarding() {
                     <div>
                       <div className="text-xs font-bold tracking-wide text-teal-300 inline-flex items-center gap-1.5">
                         <FinLogo size={16} label="FIN logo" />
-                        <span>FIN · Big Reveal</span>
+                        <span>FIN · Quick Preview</span>
                       </div>
                       <h2 className="text-lg font-semibold text-white">
-                        {expenseTitle || "This spend"} · {formatINR(revealInsight.expenseAmount)}
+                        {expenseTitle || "This expense"} · {formatINR(revealInsight.expenseAmount)}
                       </h2>
                     </div>
                   </div>
@@ -943,7 +943,7 @@ export function NewUserOnboarding() {
                 <div className="grid grid-cols-3 gap-3">
                   <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5">
                     <div className="text-[10px] text-slate-400 uppercase tracking-wider">
-                      15x Monthly Leak
+                      15 Days Cost
                     </div>
                     <div className="font-mono text-base sm:text-lg font-semibold text-amber-300 tabular-nums mt-1">
                       {formatINR(revealInsight.repeat15DayProjection)}
@@ -951,7 +951,7 @@ export function NewUserOnboarding() {
                   </div>
                   <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5">
                     <div className="text-[10px] text-slate-400 uppercase tracking-wider">
-                      Safe Pace Now
+                      Daily Limit Now
                     </div>
                     <div className="font-mono text-base sm:text-lg font-semibold text-teal-300 tabular-nums mt-1">
                       {formatINR(revealInsight.safeDailyAfter)}/d
@@ -959,7 +959,7 @@ export function NewUserOnboarding() {
                   </div>
                   <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5">
                     <div className="text-[10px] text-slate-400 uppercase tracking-wider">
-                      Left in Pool
+                      Budget Left
                     </div>
                     <div className="font-mono text-base sm:text-lg font-semibold text-white tabular-nums mt-1">
                       {formatINR(revealInsight.remainingPool)}
@@ -975,7 +975,7 @@ export function NewUserOnboarding() {
                 className="w-full py-3.5 rounded-xl bg-[#0f5446] text-white text-sm font-semibold hover:bg-[#0b4237] transition-colors shadow-[0_10px_24px_-10px_rgba(15,84,70,0.6)] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Check size={17} />
-                <span>Launch My Workspace</span>
+                <span>Open My Dashboard</span>
               </button>
             </div>
           </div>

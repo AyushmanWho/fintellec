@@ -72,21 +72,21 @@ export function buildPageFinNudge(
         return {
           id: `page-dashboard-${first.budget.id}`,
           badge: "FIN · OVERVIEW WATCH",
-          headline: `${first.budget.name} crossed its cap by ${formatINR(overBy)}.`,
-          suggestion: `Keep remaining spends within ${formatINR(overview.dailySafeSpend)}/day to protect your ${formatINR(overview.savings)} monthly cushion.`,
-          askPrompt: `How do I recover my ${first.budget.name} budget this month?`,
+          headline: `${first.budget.name} went over its limit by ${formatINR(overBy)}.`,
+          suggestion: `Keep spending under ${formatINR(overview.dailySafeSpend)}/day to protect your ${formatINR(overview.savings)} monthly savings.`,
+          askPrompt: `How do I get my ${first.budget.name} budget back on track this month?`,
           tone: "watch",
         };
       }
       return {
         id: "page-dashboard",
         badge: "FIN · LIVE OVERVIEW",
-        headline: `Keeping ${overview.savingsRatePct}% (${formatINR(overview.savings)}) with ${overview.daysLeft}d left — IQ is ${iq.score}/100.`,
+        headline: `Saving ${overview.savingsRatePct}% (${formatINR(overview.savings)}) with ${overview.daysLeft}d left — Money Score is ${iq.score}/100.`,
         suggestion:
           topCat && topCat.spent > 0
-            ? `${topCat.budget.name} leads your spend (${formatINR(topCat.spent)}). Hover any card for FIN’s instant take.`
-            : "Hover over any metric or chart and FIN will pop in with a sharp rupee tip.",
-        askPrompt: "Give me 2 smart moves on my overview numbers right now.",
+            ? `${topCat.budget.name} is your top spend (${formatINR(topCat.spent)}). Hover any card for a quick tip from FIN.`
+            : "Hover over any card or chart to get a quick money tip from FIN.",
+        askPrompt: "Give me 2 smart tips on my money numbers right now.",
         tone: "positive",
       };
     }
@@ -96,16 +96,16 @@ export function buildPageFinNudge(
       const weeklyTotal = state.expenses.slice(0, 7).reduce((s, e) => s + e.amount, 0);
       return {
         id: `page-${tab}`,
-        badge: tab === "reports" ? "FIN · REPORT BRIEF" : "FIN · TREND RADAR",
+        badge: tab === "reports" ? "FIN · REPORT BRIEF" : "FIN · SPEND TRENDS",
         headline:
           topCat && overview.monthlyExpense > 0
-            ? `${topCat.budget.name} drives ${Math.round((topCat.spent / Math.max(1, overview.monthlyExpense)) * 100)}% of your ${formatINR(overview.monthlyExpense)} monthly outflow.`
-            : `Recent activity totals ${formatINR(weeklyTotal)} — hover bars to spot spike days.`,
+            ? `${topCat.budget.name} makes up ${Math.round((topCat.spent / Math.max(1, overview.monthlyExpense)) * 100)}% of your ${formatINR(overview.monthlyExpense)} monthly spending.`
+            : `Recent spending totals ${formatINR(weeklyTotal)} — hover bars to check busy days.`,
         suggestion:
           overview.budgetHealthLabel === "Healthy"
-            ? "Cap discipline is solid. Trimming your top category by 10% frees extra cash for goals."
-            : `Trimming ${topCat?.budget.name ?? "top"} orders this week brings Budget Health back under 75%.`,
-        askPrompt: `Analyse my ${topCat?.budget.name ?? "spending"} trend and find hidden leaks.`,
+            ? "Your budgets are on track. Cutting your top category by 10% frees extra money for goals."
+            : `Cutting back on ${topCat?.budget.name ?? "top"} spending this week keeps your budget under 75%.`,
+        askPrompt: `Check my ${topCat?.budget.name ?? "spending"} trend and show where I can save.`,
         tone: overCats.length > 0 ? "watch" : "calm",
       };
     }
@@ -118,13 +118,13 @@ export function buildPageFinNudge(
       return {
         id: "page-wallet",
         badge: "FIN · WALLET GUARD",
-        headline: `${availShare}% (${formatINR(state.wallet.available)}) is sitting idle in Available cash.`,
+        headline: `${availShare}% (${formatINR(state.wallet.available)}) is sitting in Ready to Spend.`,
         suggestion:
           state.wallet.available >= 3000
-            ? `Sweep ${formatINR(suggestedSweep)} into Savings or SIP Investments so it doesn't leak casually.`
+            ? `Move ${formatINR(suggestedSweep)} into Savings or Investments so you don't spend it casually.`
             : state.wallet.pinHash
-              ? "Wallet PIN lock is active — hover any bucket to check your liquidity mix."
-              : "Set up your 4-digit Wallet PIN so Savings & Investment buckets stay shielded.",
+              ? "Wallet PIN lock is on — hover any card to see how your money is split."
+              : "Set a 4-digit Wallet PIN so your Savings and Investments stay protected.",
         askPrompt: `Should I move ${formatINR(suggestedSweep)} from Available to Savings right now?`,
         tone: state.wallet.available >= 4000 ? "watch" : "positive",
       };
@@ -136,41 +136,41 @@ export function buildPageFinNudge(
         const monthlyTip = Math.min(remainingGoal, Math.max(500, Math.round(overview.dailySafeSpend * 2)));
         return {
           id: `page-finances-${activeGoal.id}`,
-          badge: "FIN · GOALS & SIP",
-          headline: `"${activeGoal.title}" needs ${formatINR(remainingGoal)} more to hit 100%.`,
-          suggestion: `Redirecting ${formatINR(monthlyTip)}/mo from your ${formatINR(overview.dailySafeSpend)}/day headroom speeds this vault up cleanly.`,
-          askPrompt: `Build a fast rupee plan to finish my "${activeGoal.title}" goal.`,
+          badge: "FIN · GOALS & INVESTING",
+          headline: `"${activeGoal.title}" needs ${formatINR(remainingGoal)} more to reach 100%.`,
+          suggestion: `Saving ${formatINR(monthlyTip)}/mo from your ${formatINR(overview.dailySafeSpend)}/day budget helps you finish faster.`,
+          askPrompt: `Make a simple savings plan to finish my "${activeGoal.title}" goal.`,
           tone: "calm",
         };
       }
       return {
         id: "page-finances",
-        badge: "FIN · GOALS & SIP",
-        headline: `Your SIP compounding base is ${formatINR(state.wallet.investment)}.`,
-        suggestion: "Run a quick Choice Check before big spends or test a 5-year SIP uplift.",
-        askPrompt: "How much should I allocate to SIP vs goals this month?",
+        badge: "FIN · GOALS & INVESTING",
+        headline: `Your total invested amount is ${formatINR(state.wallet.investment)}.`,
+        suggestion: "Run a quick check before big buys or see how your savings can grow over 5 years.",
+        askPrompt: "How much should I put into investments vs. goals this month?",
         tone: "positive",
       };
     }
 
     case "profile": {
       const pillarList = [
-        { label: "Spending discipline", value: iq.pillars.spendingDiscipline },
-        { label: "Savings consistency", value: iq.pillars.savingsConsistency },
-        { label: "Budget health", value: iq.pillars.budgetHealth },
-        { label: "Spending stability", value: iq.pillars.spendingStability },
-        { label: "Goal momentum", value: iq.pillars.goalMomentum },
+        { label: "Spending control", value: iq.pillars.spendingDiscipline },
+        { label: "Regular saving", value: iq.pillars.savingsConsistency },
+        { label: "Budget control", value: iq.pillars.budgetHealth },
+        { label: "Steady spending", value: iq.pillars.spendingStability },
+        { label: "Goal progress", value: iq.pillars.goalMomentum },
       ];
       const lowestPillar = [...pillarList].sort((a, b) => a.value - b.value)[0];
       return {
         id: "page-profile",
         badge: "FIN · PROFILE COACH",
-        headline: `IQ ${iq.score}/100 (${iq.riskLevel} risk) · Lowest pillar: ${lowestPillar.label} (${lowestPillar.value}%).`,
+        headline: `Money Score ${iq.score}/100 (${iq.riskLevel} risk) · Focus area: ${lowestPillar.label} (${lowestPillar.value}%).`,
         suggestion:
           state.wallet.pinHash
-            ? "Profile security looks strong. Boost your lowest pillar by funding one goal vault."
-            : "Enable your 4-digit Wallet PIN below to unlock the Fortress security milestone.",
-        askPrompt: `How do I lift my ${lowestPillar.label} score above 90?`,
+            ? "Account protection looks great. Raise your lowest score by adding a little to any goal."
+            : "Turn on a 4-digit Wallet PIN below to lock transfers and unlock the PIN Lock badge.",
+        askPrompt: `How do I raise my ${lowestPillar.label} score above 90?`,
         tone: "calm",
       };
     }
@@ -198,20 +198,20 @@ export function buildActionFinNudge(
         return {
           id: `act-${Date.now()}`,
           badge: "FIN · SPEND ALERT",
-          headline: `${event.label} (${amtText}) pushed ${catRow.budget.name} over its ${formatINR(catRow.budget.limit)} cap!`,
-          suggestion: `New safe daily pace is ${formatINR(overview.dailySafeSpend)}/day for the next ${overview.daysLeft} days.`,
-          askPrompt: `I just logged ${amtText} on ${catRow.budget.name}. Help me rebalance this week.`,
+          headline: `${event.label} (${amtText}) pushed ${catRow.budget.name} over its ${formatINR(catRow.budget.limit)} limit!`,
+          suggestion: `Your safe daily limit is now ${formatINR(overview.dailySafeSpend)}/day for the next ${overview.daysLeft} days.`,
+          askPrompt: `I just spent ${amtText} on ${catRow.budget.name}. Help me stay on budget this week.`,
           tone: "watch",
         };
       }
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · JUST LOGGED",
-        headline: `Tracked ${amtText} for "${event.label}" — balance is now ${formatINR(overview.totalBalance)}.`,
+        badge: "FIN · JUST ADDED",
+        headline: `Saved ${amtText} for "${event.label}" — balance left is ${formatINR(overview.totalBalance)}.`,
         suggestion: catRow
-          ? `${catRow.budget.name} still has ${formatINR(Math.max(0, catRow.left))} headroom. Daily pace sits at ${formatINR(overview.dailySafeSpend)}/day.`
-          : `Daily safe spend updated to ${formatINR(overview.dailySafeSpend)}/day (${overview.daysLeft}d left).`,
-        askPrompt: `Was my ${amtText} spend on ${event.label} within safe pace?`,
+          ? `${catRow.budget.name} still has ${formatINR(Math.max(0, catRow.left))} left. Daily limit is ${formatINR(overview.dailySafeSpend)}/day.`
+          : `Safe daily limit updated to ${formatINR(overview.dailySafeSpend)}/day (${overview.daysLeft}d left).`,
+        askPrompt: `Was spending ${amtText} on ${event.label} within my daily limit?`,
         tone: "calm",
       };
     }
@@ -219,10 +219,10 @@ export function buildActionFinNudge(
     case "delete_expense":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · LEDGER ADJUSTED",
-        headline: `Removed "${event.label}" (${amtText}) — reclaimed balance is ${formatINR(overview.totalBalance)}.`,
-        suggestion: `Your safe daily spend just improved to ${formatINR(overview.dailySafeSpend)}/day.`,
-        askPrompt: "What does my updated budget look like after removing that expense?",
+        badge: "FIN · UPDATED",
+        headline: `Removed "${event.label}" (${amtText}) — balance left is now ${formatINR(overview.totalBalance)}.`,
+        suggestion: `Your safe daily limit just increased to ${formatINR(overview.dailySafeSpend)}/day.`,
+        askPrompt: "How does my budget look after removing that expense?",
         tone: "positive",
       };
 
@@ -230,9 +230,9 @@ export function buildActionFinNudge(
     case "update_allowance":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · POOL UPDATED",
-        headline: `Monthly pool updated (${formatINR(overview.totalIncome)} total income · ${formatINR(overview.dailySafeSpend)}/day safe pace).`,
-        suggestion: "Consider parking 20% of fresh inflow straight into Savings before recurring spends eat it.",
+        badge: "FIN · BUDGET UPDATED",
+        headline: `Monthly budget updated (${formatINR(overview.totalIncome)} total income · ${formatINR(overview.dailySafeSpend)}/day safe limit).`,
+        suggestion: "Try saving 20% of new income right away before daily expenses use it up.",
         askPrompt: `Move ${formatINR(Math.max(500, Math.round((event.amount ?? 2000) * 0.25)))} from available to savings`,
         tone: "positive",
       };
@@ -240,20 +240,20 @@ export function buildActionFinNudge(
     case "contribute_goal":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · GOAL MOMENTUM",
-        headline: `Moved ${amtText} into "${event.label}"! Your Goal Momentum pillar just got stronger.`,
-        suggestion: `Available wallet cash is ${formatINR(state.wallet.available)} — steady small boosts beat rare lump sums.`,
-        askPrompt: `When will I finish "${event.label}" at this pace?`,
+        badge: "FIN · GOAL PROGRESS",
+        headline: `Moved ${amtText} into "${event.label}"! You're getting closer to your goal.`,
+        suggestion: `Available wallet balance is ${formatINR(state.wallet.available)} — small regular deposits add up fast.`,
+        askPrompt: `When will I finish "${event.label}" at this rate?`,
         tone: "positive",
       };
 
     case "create_goal":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · NEW VAULT",
-        headline: `Created "${event.label}" target (${amtText}). Locking a weekly micro-transfer keeps it effortless.`,
-        suggestion: "Try funding ₹500 today so the streak starts immediately.",
-        askPrompt: `Create a monthly savings plan for my "${event.label}" goal (${amtText}).`,
+        badge: "FIN · NEW GOAL",
+        headline: `Created "${event.label}" goal (${amtText}). Adding a small amount each week keeps it easy.`,
+        suggestion: "Try adding ₹500 today to get a head start.",
+        askPrompt: `Make a monthly savings plan for my "${event.label}" goal (${amtText}).`,
         tone: "positive",
       };
 
@@ -261,40 +261,40 @@ export function buildActionFinNudge(
     case "wallet_move":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · WALLET SHIFT",
-        headline: `${event.label} (${amtText}) completed. Available: ${formatINR(state.wallet.available)} · Saved: ${formatINR(state.wallet.savings)}.`,
-        suggestion: "Keep Available lean (under 25% of total cash) to curb impulse UPI taps.",
-        askPrompt: "Check if my wallet bucket split is balanced right now.",
+        badge: "FIN · WALLET UPDATED",
+        headline: `${event.label} (${amtText}) done. Ready to spend: ${formatINR(state.wallet.available)} · Saved: ${formatINR(state.wallet.savings)}.`,
+        suggestion: "Keep Ready to Spend under 25% of your total money to avoid impulse spending.",
+        askPrompt: "Is my wallet split balanced right now?",
         tone: "positive",
       };
 
     case "sip_allocate":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · SIP ALLOCATED",
-        headline: `Deployed ${amtText} into long-term SIP investments (total ${formatINR(state.wallet.investment)}).`,
-        suggestion: "Compounding works best when untouched — great move for Financial IQ stability.",
-        askPrompt: `Project how my ${formatINR(state.wallet.investment)} investment grows over 5 years.`,
+        badge: "FIN · INVESTED",
+        headline: `Added ${amtText} to long-term investments (total ${formatINR(state.wallet.investment)}).`,
+        suggestion: "Keeping investments untouched helps your money grow steadily over time.",
+        askPrompt: `Show how my ${formatINR(state.wallet.investment)} investment can grow over 5 years.`,
         tone: "positive",
       };
 
     case "choice_check":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · CHOICE VERDICT",
-        headline: `Recorded decision on "${event.label}" (${amtText}). Balance stays ${formatINR(overview.totalBalance)}.`,
-        suggestion: "Checking before paying keeps budget surprises near zero.",
-        askPrompt: `Review how "${event.label}" impacts my month-end surplus.`,
+        badge: "FIN · SPEND CHECK",
+        headline: `Saved choice for "${event.label}" (${amtText}). Balance stays ${formatINR(overview.totalBalance)}.`,
+        suggestion: "Checking before you buy helps prevent end-of-month surprises.",
+        askPrompt: `How does "${event.label}" affect my savings this month?`,
         tone: "calm",
       };
 
     case "add_budget":
       return {
         id: `act-${Date.now()}`,
-        badge: "FIN · NEW CAP",
-        headline: `Added "${event.label}" ceiling (${amtText}/mo).`,
-        suggestion: "Caps give every rupee a boundary before the month slips.",
-        askPrompt: "Is my category budget split balanced against my monthly pool?",
+        badge: "FIN · NEW BUDGET",
+        headline: `Added "${event.label}" budget (${amtText}/mo).`,
+        suggestion: "Clear category limits make it easy to track every rupee.",
+        askPrompt: "Are my category budgets balanced for my monthly income?",
         tone: "positive",
       };
 
@@ -303,9 +303,9 @@ export function buildActionFinNudge(
       return {
         id: `act-${Date.now()}`,
         badge: "FIN · UPDATED",
-        headline: `${event.label} — watching ${formatINR(overview.totalBalance)} remaining across ${categories.length} caps.`,
-        suggestion: "Hover any card or chart to hear FIN's quick rupee take.",
-        askPrompt: "Summarise this view in 2 sharp bullet points.",
+        headline: `${event.label} — tracking ${formatINR(overview.totalBalance)} left across ${categories.length} budgets.`,
+        suggestion: "Hover any card or chart for a quick money tip from FIN.",
+        askPrompt: "Summarise my finances in 2 simple points.",
         tone: "calm",
       };
   }
@@ -319,23 +319,23 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   const { targetId, targetTitle, state, overview, categories, iq, extraValue, extraLabel } = ctx;
   const topCat = [...categories].sort((a, b) => b.spent - a.spent)[0];
   const pillarList = [
-    { label: "Spending discipline", value: iq.pillars.spendingDiscipline },
-    { label: "Savings consistency", value: iq.pillars.savingsConsistency },
-    { label: "Budget health", value: iq.pillars.budgetHealth },
-    { label: "Spending stability", value: iq.pillars.spendingStability },
-    { label: "Goal momentum", value: iq.pillars.goalMomentum },
+    { label: "Spending control", value: iq.pillars.spendingDiscipline },
+    { label: "Regular saving", value: iq.pillars.savingsConsistency },
+    { label: "Budget control", value: iq.pillars.budgetHealth },
+    { label: "Steady spending", value: iq.pillars.spendingStability },
+    { label: "Goal progress", value: iq.pillars.goalMomentum },
   ];
   const lowestPillar = [...pillarList].sort((a, b) => a.value - b.value)[0];
 
   if (targetId === "kpi-balance") {
     return {
       id: targetId,
-      badge: "FIN · PACE CHECK",
-      headline: `${formatINR(overview.dailySafeSpend)}/day keeps you stress-free for ${overview.daysLeft}d.`,
+      badge: "FIN · DAILY LIMIT",
+      headline: `${formatINR(overview.dailySafeSpend)}/day keeps you comfortable for ${overview.daysLeft}d.`,
       suggestion:
         overview.totalBalance < 2000
-          ? "Running tight — hold non-essential food & travel spends until reset."
-          : "Healthy buffer. Auto-saving 10% locks in a surplus before month-end.",
+          ? "Running low — pause non-essential food and travel spends until your reset date."
+          : "Looking good. Saving 10% now protects extra cash for month-end.",
       askPrompt: `How can I stretch ${formatINR(overview.totalBalance)} safely for ${overview.daysLeft} days?`,
       tone: overview.totalBalance < 2000 ? "watch" : "positive",
     };
@@ -344,12 +344,12 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "kpi-expense") {
     return {
       id: targetId,
-      badge: "FIN · OUTFLOW SCAN",
-      headline: `${overview.expenseOfIncomePct}% of monthly income used so far.`,
+      badge: "FIN · SPENDING CHECK",
+      headline: `${overview.expenseOfIncomePct}% of your monthly income spent so far.`,
       suggestion: topCat
-        ? `${topCat.budget.name} is your largest slice at ${formatINR(topCat.spent)}.`
-        : "Log your next receipt to track daily velocity.",
-      askPrompt: "Where are my highest-frequency small expenses going?",
+        ? `${topCat.budget.name} is your biggest spend at ${formatINR(topCat.spent)}.`
+        : "Add your next expense to track daily spending.",
+      askPrompt: "Where are my small frequent expenses going?",
       tone: overview.expenseOfIncomePct > 75 ? "watch" : "calm",
     };
   }
@@ -357,13 +357,13 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "kpi-savings") {
     return {
       id: targetId,
-      badge: "FIN · SURPLUS TIP",
-      headline: `${overview.savingsRatePct}% (${formatINR(overview.savings)}) kept unspent.`,
+      badge: "FIN · SAVINGS TIP",
+      headline: `${overview.savingsRatePct}% (${formatINR(overview.savings)}) still saved.`,
       suggestion:
         state.wallet.available > 2500
-          ? "Move ₹1,500 into your Savings or Goal Reserve so it stays protected."
-          : "Strong retention! Consistency lifts your Financial IQ faster than income size.",
-      askPrompt: "Suggest the smartest split for my current savings.",
+          ? "Move ₹1,500 into your Savings or Goals so you don't spend it accidentally."
+          : "Great saving! Saving regularly lifts your Money Score faster than income size.",
+      askPrompt: "What's the best way to use my current savings?",
       tone: "positive",
     };
   }
@@ -371,10 +371,10 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "kpi-iq") {
     return {
       id: targetId,
-      badge: "FIN · IQ BOOSTER",
-      headline: `Weakest pillar: ${lowestPillar.label} (${lowestPillar.value}/100).`,
-      suggestion: "Staying under all category caps + contributing ₹500 to a goal lifts your score fastest.",
-      askPrompt: `Give me 3 concrete steps to lift my IQ from ${iq.score} to 95.`,
+      badge: "FIN · SCORE BOOSTER",
+      headline: `Focus area: ${lowestPillar.label} (${lowestPillar.value}/100).`,
+      suggestion: "Staying under your budgets and adding ₹500 to a goal lifts your score fastest.",
+      askPrompt: `Give me 3 simple steps to raise my Money Score from ${iq.score} to 95.`,
       tone: iq.score >= 75 ? "positive" : "watch",
     };
   }
@@ -382,10 +382,10 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "chart-cashflow") {
     return {
       id: targetId,
-      badge: "FIN · B&W CASHFLOW READ",
-      headline: `Current keep ratio: ${overview.savingsRatePct}% saved vs ${overview.expenseOfIncomePct}% spent.`,
-      suggestion: "Compare black Spend bars against white Save bars — keep Save taller each month.",
-      askPrompt: "Compare my last 6 months of Spend vs Save and spot my best habit.",
+      badge: "FIN · MONTHLY COMPARISON",
+      headline: `Current split: ${overview.savingsRatePct}% saved vs. ${overview.expenseOfIncomePct}% spent.`,
+      suggestion: "Compare dark Spend bars with light Save bars — aim to keep Save taller each month.",
+      askPrompt: "Compare my last 6 months of spending vs. saving and show my best habit.",
       tone: "calm",
     };
   }
@@ -393,13 +393,13 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "card-budget-health") {
     return {
       id: targetId,
-      badge: "FIN · CEILING GUARD",
-      headline: `Budget ceiling is ${overview.budgetUsedPct}% used (${overview.budgetHealthLabel}).`,
+      badge: "FIN · BUDGET CHECK",
+      headline: `Monthly budget is ${overview.budgetUsedPct}% used (${overview.budgetHealthLabel}).`,
       suggestion:
         overview.budgetHealthLabel === "Healthy"
-          ? "Right on track! You have comfortable headroom across caps."
-          : "Slow discretionary taps for 3 days to cool your 7-day daily average.",
-      askPrompt: "Which category cap needs tightening most right now?",
+          ? "Right on track! You have plenty of room left across your budgets."
+          : "Slow down optional spends for 3 days to bring your daily average down.",
+      askPrompt: "Which category budget needs cutting back most right now?",
       tone: overview.budgetHealthLabel === "Healthy" ? "positive" : "watch",
     };
   }
@@ -407,12 +407,12 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "card-pie-breakdown" || targetId === "card-category-share") {
     return {
       id: targetId,
-      badge: "FIN · SLICE CHECK",
+      badge: "FIN · CATEGORY CHECK",
       headline: topCat
-        ? `${topCat.budget.name} holds ${formatINR(topCat.spent)} (${Math.round((topCat.spent / Math.max(1, overview.monthlyExpense)) * 100)}% of spend).`
-        : "Log a few spends to inspect category concentration.",
-      suggestion: "Check whether your top 2 slices exceed 65% of outflow — that's your fastest trim lever.",
-      askPrompt: `Break down my ${topCat?.budget.name ?? "category"} spending vs last week.`,
+        ? `${topCat.budget.name} takes ${formatINR(topCat.spent)} (${Math.round((topCat.spent / Math.max(1, overview.monthlyExpense)) * 100)}% of spending).`
+        : "Add a few expenses to see where your money goes.",
+      suggestion: "If your top 2 categories take over 65% of spending, cutting there saves the most.",
+      askPrompt: `Compare my ${topCat?.budget.name ?? "category"} spending with last week.`,
       tone: "calm",
     };
   }
@@ -421,12 +421,12 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
     const latest = state.expenses[0];
     return {
       id: targetId,
-      badge: "FIN · RECEIPT RADAR",
+      badge: "FIN · RECENT EXPENSES",
       headline: latest
-        ? `Latest tap: ${latest.title} (${formatINR(latest.amount)} via ${latest.paymentMode}).`
-        : "No spends logged yet this month.",
-      suggestion: "Spot repeat small UPI spends? Flagging two weekly habits saves ₹1,000+/mo cleanly.",
-      askPrompt: "Find patterns in my recent transactions and suggest one cut.",
+        ? `Latest expense: ${latest.title} (${formatINR(latest.amount)} via ${latest.paymentMode}).`
+        : "No expenses added yet this month.",
+      suggestion: "Notice repeat small UPI spends? Cutting two weekly habits saves ₹1,000+/mo easily.",
+      askPrompt: "Find patterns in my recent expenses and suggest one easy cut.",
       tone: "calm",
     };
   }
@@ -439,10 +439,10 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   ) {
     return {
       id: targetId,
-      badge: "FIN · BAR PATTERN",
-      headline: `Inspecting ${targetTitle} across your real rupee ledger.`,
-      suggestion: "Scan the tallest black bars first — curbing one peak day lifts weekly savings fast.",
-      askPrompt: `Explain the biggest spike in ${targetTitle} and how to smooth it.`,
+      badge: "FIN · SPEND PATTERN",
+      headline: `Checking ${targetTitle} from your recorded expenses.`,
+      suggestion: "Check the tallest dark bars first — lowering one busy day boosts weekly savings.",
+      askPrompt: `Explain the biggest spike in ${targetTitle} and how to lower it.`,
       tone: "calm",
     };
   }
@@ -450,10 +450,10 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "card-payment-channels" || targetId === "card-day-heatmap") {
     return {
       id: targetId,
-      badge: "FIN · HABIT PULSE",
-      headline: `${targetTitle} reveals when and how rupees leave fastest.`,
-      suggestion: "Shifting recurring UPI taps onto a weekly allowance envelope slows impulse buys.",
-      askPrompt: `What hidden habit do you see in my ${targetTitle}?`,
+      badge: "FIN · SPENDING HABITS",
+      headline: `${targetTitle} shows when and how you spend the most.`,
+      suggestion: "Setting a weekly limit for quick UPI payments helps stop impulse buys.",
+      askPrompt: `What pattern do you see in my ${targetTitle}?`,
       tone: "calm",
     };
   }
@@ -461,10 +461,10 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "card-choice-check") {
     return {
       id: targetId,
-      badge: "FIN · PAUSE CHECK",
-      headline: `You have ${formatINR(overview.totalBalance)} room before today's purchase decision.`,
-      suggestion: "Choosing Wait 15d or 3-month split keeps your category caps green.",
-      askPrompt: "Help me decide if I can afford a ₹5,000 upgrade this month.",
+      badge: "FIN · BEFORE YOU BUY",
+      headline: `You have ${formatINR(overview.totalBalance)} left to spend before buying.`,
+      suggestion: "Waiting 15 days or paying over 3 months keeps your category budgets safe.",
+      askPrompt: "Can I afford a ₹5,000 purchase this month?",
       tone: "calm",
     };
   }
@@ -472,10 +472,10 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
   if (targetId === "card-sip-simulator") {
     return {
       id: targetId,
-      badge: "FIN · COMPOUNDING EDGE",
-      headline: `${formatINR(state.wallet.investment)} already compounding in your SIP bucket.`,
-      suggestion: "Adding even ₹500/month consistently beats waiting for a big lump sum.",
-      askPrompt: "Compare ₹1,500/mo vs ₹3,000/mo SIP outcomes over 5 years for me.",
+      badge: "FIN · SAVINGS GROWTH",
+      headline: `${formatINR(state.wallet.investment)} already growing in your investments.`,
+      suggestion: "Investing a small amount every month beats waiting for a big one-time amount.",
+      askPrompt: "Compare investing ₹1,500/mo vs ₹3,000/mo over 5 years.",
       tone: "positive",
     };
   }
@@ -484,12 +484,12 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
     const rem = extraValue ?? 0;
     return {
       id: targetId,
-      badge: "FIN · CAP HEADROOM",
+      badge: "FIN · BUDGET LEFT",
       headline: `${targetTitle}: ${extraLabel ?? `${formatINR(rem)} left`}.`,
       suggestion:
         rem <= 0
-          ? "Cap reached — pause this category or borrow headroom from Other."
-          : "Keep under 80% of this cap until the final week of the cycle.",
+          ? "Limit reached — pause this category or shift budget from Other."
+          : "Try to stay under 80% of this limit until the last week of the month.",
       askPrompt: `How should I pace my ${targetTitle} spending for the rest of the month?`,
       tone: rem <= 0 ? "watch" : "calm",
     };
@@ -499,13 +499,13 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
     const amt = extraValue ?? 0;
     return {
       id: targetId,
-      badge: "FIN · BUCKET ADVICE",
-      headline: `${targetTitle}: ${formatINR(amt)} currently parked here.`,
+      badge: "FIN · WALLET TIP",
+      headline: `${targetTitle}: ${formatINR(amt)} currently kept here.`,
       suggestion:
         targetId === "bucket-available" && amt > 2500
-          ? "Sweep ₹1,000+ to Savings or SIP so idle spending cash shrinks safely."
-          : "Balanced bucket — keep transfers intentional and PIN-protected.",
-      askPrompt: `How should I optimize my ${targetTitle} (${formatINR(amt)}) right now?`,
+          ? "Move ₹1,000+ to Savings or Investments so extra cash isn't spent by mistake."
+          : "Looking balanced — keep your transfers PIN-protected.",
+      askPrompt: `How should I manage my ${targetTitle} (${formatINR(amt)}) right now?`,
       tone: "calm",
     };
   }
@@ -514,20 +514,20 @@ export function buildHoverFinNudge(ctx: FinHoverContext): FinNudge {
     const rem = extraValue ?? 0;
     return {
       id: targetId,
-      badge: "FIN · VAULT PROJECTION",
-      headline: `${targetTitle}: ${formatINR(rem)} left (${extraLabel ?? "active vault"}).`,
-      suggestion: rem === 0 ? "Goal funded! Celebrate or roll surplus into SIP." : "Even a ₹500 boost today cuts weeks off the timeline.",
-      askPrompt: `Calculate the fastest way to complete "${targetTitle}".`,
+      badge: "FIN · GOAL TARGET",
+      headline: `${targetTitle}: ${formatINR(rem)} left (${extraLabel ?? "active goal"}).`,
+      suggestion: rem === 0 ? "Goal reached! Start a new goal or move extra money to investments." : "Even adding ₹500 today helps you reach your goal weeks sooner.",
+      askPrompt: `What's the fastest way to reach "${targetTitle}"?`,
       tone: rem === 0 ? "positive" : "calm",
     };
   }
 
   return {
     id: targetId,
-    badge: "FIN · INSTANT TAKE",
+    badge: "FIN · QUICK TIP",
     headline: `Checking ${targetTitle} against your ${formatINR(overview.totalBalance)} balance.`,
-    suggestion: `Safe pace stays ${formatINR(overview.dailySafeSpend)}/day across ${overview.daysLeft}d left.`,
-    askPrompt: `Tell me what matters most about ${targetTitle} right now.`,
+    suggestion: `Safe daily spend stays ${formatINR(overview.dailySafeSpend)}/day across ${overview.daysLeft}d left.`,
+    askPrompt: `What matters most about ${targetTitle} right now?`,
     tone: "calm",
   };
 }
@@ -551,20 +551,20 @@ export function buildFinSmartActions({
   const safeIq = Math.max(1, Math.min(99, Math.round(iqScore)));
   const nextIq = Math.min(100, safeIq + 1);
   const roundedIdle = Math.max(0, Math.round(idleCash));
-  const idleLabel = roundedIdle >= 500 ? `${formatINR(roundedIdle)} idle cash` : "my current savings";
+  const idleLabel = roundedIdle >= 500 ? `${formatINR(roundedIdle)} extra cash` : "my current savings";
 
   return [
     {
       id: "smart-iq",
       tag: "IQ",
-      title: `Lift my Financial IQ from ${safeIq} to ${nextIq}`,
-      prompt: `Lift my Financial IQ from ${safeIq} to ${nextIq}`,
+      title: `Raise my Money Score from ${safeIq} to ${nextIq}`,
+      prompt: `Raise my Money Score from ${safeIq} to ${nextIq}`,
     },
     {
       id: "smart-cash",
       tag: "CASH",
-      title: `Suggest the smartest split for ${idleLabel}`,
-      prompt: `Suggest the smartest split for ${idleLabel}`,
+      title: `Best way to split ${idleLabel}`,
+      prompt: `Suggest the best way to split ${idleLabel}`,
     },
     {
       id: "smart-trend",
@@ -576,11 +576,11 @@ export function buildFinSmartActions({
       id: "smart-caps",
       tag: "CAPS",
       title: tightestCategoryName
-        ? `Tighten my ${tightestCategoryName} cap or hold pace?`
-        : "Which category cap needs tightening most?",
+        ? `Lower my ${tightestCategoryName} limit or keep going?`
+        : "Which category limit needs lowering most?",
       prompt: tightestCategoryName
-        ? `Should I tighten my ${tightestCategoryName} cap or hold my current pace?`
-        : "Which category cap needs tightening most?",
+        ? `Should I lower my ${tightestCategoryName} limit or keep my current spending?`
+        : "Which category limit needs lowering most?",
     },
   ];
 }
@@ -613,13 +613,13 @@ export function resolveFinBarPresentation({
     return {
       isHighlighted: true,
       isAnimated: speaking,
-      contextLabel: speaking ? "FIN · Listening" : "FIN · Live Ledger",
+      contextLabel: speaking ? "FIN · Listening" : "FIN · Ready",
     };
   }
   return {
     isHighlighted: false,
     isAnimated: false,
-    contextLabel: "FIN · Live Ledger",
+    contextLabel: "FIN · Ready",
   };
 }
 
@@ -644,11 +644,11 @@ export function buildLocalLedgerChatReply({
   const tightest = [...categories].sort((a, b) => b.usedPct - a.usedPct)[0];
   const roundedIdle = Math.max(0, Math.round(idleCash));
 
-  if (/split|idle|sweep|available|cash|allocation/.test(q) && roundedIdle >= 500) {
+  if (/split|idle|sweep|available|cash|allocation|extra/.test(q) && roundedIdle >= 500) {
     const sipPart = Math.round((roundedIdle * 0.6) / 50) * 50;
     const emgPart = roundedIdle - sipPart;
     return {
-      reply: `You have ${formatINR(roundedIdle)} idle in Available. A balanced move is ${formatINR(sipPart)} toward SIP Investments and ${formatINR(emgPart)} into your emergency Savings bucket so impulse UPI taps stay capped.`,
+      reply: `You have ${formatINR(roundedIdle)} ready to spend. A balanced move is ${formatINR(sipPart)} toward Investments and ${formatINR(emgPart)} into Savings so impulse UPI spends stay under control.`,
       suggestedAction: {
         type: "move_to_savings",
         label: "Move to Savings",
@@ -657,30 +657,30 @@ export function buildLocalLedgerChatReply({
     };
   }
 
-  if (/iq|score|pillar|lift/.test(q)) {
+  if (/iq|score|pillar|lift|raise/.test(q)) {
     const weakest = [
-      { name: "Spending discipline", val: iq.pillars.spendingDiscipline },
-      { name: "Savings consistency", val: iq.pillars.savingsConsistency },
-      { name: "Budget health", val: iq.pillars.budgetHealth },
-      { name: "Spending stability", val: iq.pillars.spendingStability },
-      { name: "Goal momentum", val: iq.pillars.goalMomentum },
+      { name: "Spending control", val: iq.pillars.spendingDiscipline },
+      { name: "Regular saving", val: iq.pillars.savingsConsistency },
+      { name: "Budget control", val: iq.pillars.budgetHealth },
+      { name: "Steady spending", val: iq.pillars.spendingStability },
+      { name: "Goal progress", val: iq.pillars.goalMomentum },
     ].sort((a, b) => a.val - b.val)[0];
 
     return {
-      reply: `Your Financial IQ stands at ${iq.score}/100 (${iq.riskLevel} risk). Lifting your lowest pillar — ${weakest.name} at ${weakest.val}/100 — via a small ₹500 goal contribution or staying under category caps moves you toward ${Math.min(100, iq.score + 1)}/100.`,
+      reply: `Your Money Score is ${iq.score}/100 (${iq.riskLevel} risk). Lifting your lowest area — ${weakest.name} at ${weakest.val}/100 — with a small ₹500 goal deposit or staying under category limits moves you toward ${Math.min(100, iq.score + 1)}/100.`,
       suggestedAction: null,
     };
   }
 
-  if (/cap|budget|tight|overspend|category/.test(q) && tightest) {
+  if (/cap|limit|budget|tight|overspend|category/.test(q) && tightest) {
     return {
-      reply: `${tightest.budget.name} is your tightest cap at ${Math.round(tightest.usedPct)}% (${formatINR(tightest.spent)} of ${formatINR(tightest.budget.limit)}). Holding discretionary taps to ${formatINR(overview.dailySafeSpend)}/day protects your ${formatINR(overview.savings)} monthly surplus.`,
+      reply: `${tightest.budget.name} is your closest limit at ${Math.round(tightest.usedPct)}% (${formatINR(tightest.spent)} of ${formatINR(tightest.budget.limit)}). Keeping daily spends under ${formatINR(overview.dailySafeSpend)}/day protects your ${formatINR(overview.savings)} monthly savings.`,
       suggestedAction: null,
     };
   }
 
   return {
-    reply: `You're keeping ${overview.savingsRatePct}% (${formatINR(overview.savings)}) with ${overview.daysLeft}d left and a safe pace of ${formatINR(overview.dailySafeSpend)}/day.${topCat ? ` ${topCat.budget.name} is currently your top outlay at ${formatINR(topCat.spent)}.` : ""}`,
+    reply: `You're saving ${overview.savingsRatePct}% (${formatINR(overview.savings)}) with ${overview.daysLeft}d left and a safe daily spend of ${formatINR(overview.dailySafeSpend)}/day.${topCat ? ` ${topCat.budget.name} is your highest spend so far at ${formatINR(topCat.spent)}.` : ""}`,
     suggestedAction: null,
   };
 }

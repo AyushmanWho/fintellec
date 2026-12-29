@@ -18,12 +18,12 @@ export const APP_SHOWCASE_SCREENS: readonly AppShowcaseScreen[] = [
   {
     id: "wallet",
     indexLabel: "01.",
-    tabTitle: "Stitched Wallet & Vaults",
-    headline: "Multi-account reserve & RBI AA Sync",
+    tabTitle: "Wallet & Savings",
+    headline: "Multi-account savings & bank sync",
     caption:
-      "Separate everyday UPI Lite commutes from your protected Emergency Reserve and Wealth SIP inside a single stitched ledger.",
-    statLabel: "Emergency Reserve",
-    statValue: "₹3.10 L · 12.4M runway",
+      "Keep everyday UPI spends separate from your Emergency Savings and Investments inside one simple wallet.",
+    statLabel: "Emergency Savings",
+    statValue: "₹3.10 L · 12+ months saved",
     imageSrc: "/assets/aistudio/WhatsApp_Image_2026-12-15_at_10.23.24_PM_743c9958.jpeg",
     imageAlt:
       "Fintellec mobile app Wallet screen displaying total Wealth SIP balance, Emergency Vault, RBI AA Sync, and sub-accounts.",
@@ -32,11 +32,11 @@ export const APP_SHOWCASE_SCREENS: readonly AppShowcaseScreen[] = [
   {
     id: "dashboard",
     indexLabel: "02.",
-    tabTitle: "Dashboard & Monthly Ceiling",
-    headline: "Instant quick actions & live ceiling",
+    tabTitle: "Dashboard & Monthly Limit",
+    headline: "Quick actions & live budget limit",
     caption:
-      "Log income, add an expense, or adjust a monthly budget cap above your balance—then watch remaining safe spend update live.",
-    statLabel: "Budget Health",
+      "Add income, log an expense, or change your monthly spending limit—and see what is safe to spend right away.",
+    statLabel: "Your Budget",
     statValue: "Healthy · ₹15,000 left",
     imageSrc: "/assets/aistudio/WhatsApp_Image_2026-12-15_at_10.23.28_PM_0d69beb5.jpeg",
     imageAlt:
@@ -46,12 +46,12 @@ export const APP_SHOWCASE_SCREENS: readonly AppShowcaseScreen[] = [
   {
     id: "analytics",
     indexLabel: "03.",
-    tabTitle: "Analytics & Cashflow Trends",
-    headline: "Net cashflow & 30-day trajectories",
+    tabTitle: "Analytics & Spending Trends",
+    headline: "Income vs. spending trends",
     caption:
-      "Compare income against expenses across custom windows and spot spending shifts early before your month slips off course.",
+      "Compare income against expenses across days or months and spot extra spending early before your budget runs short.",
     statLabel: "30-Day Overview",
-    statValue: "Income vs. Expense curves",
+    statValue: "Income vs. Spending chart",
     imageSrc: "/assets/aistudio/WhatsApp_Image_2026-12-15_at_10.23.33_PM_c4aa39bb.jpeg",
     imageAlt:
       "Fintellec mobile app Analytics screen showing Monthly Summary metrics and Balance Overview line chart.",
@@ -78,7 +78,7 @@ export const FINTELLEC_TERMS_CLAUSES: readonly LegalClause[] = [
   },
   {
     title: "Nature of Services (Not Financial Advice)",
-    body: "Fintellec is a Financial Decision Intelligence Network for simulating trajectories, Goal Collision, Purchase Simulations, FCR stress tests, and Financial IQ scores. It is not a SEBI-registered investment advisor, RBI-licensed bank, or tax/legal advisor.",
+    body: "Fintellec is a personal money planning app for testing purchase impact, goals, budgets, and Money Score. It is not a SEBI-registered investment advisor, RBI-licensed bank, or tax/legal advisor.",
   },
   {
     title: "Authentication & Security",

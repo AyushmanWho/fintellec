@@ -195,17 +195,17 @@ export function DashboardOverviewTab({
         <div className="text-xs sm:text-sm text-slate-700">
           {isDemoMode ? (
             <>
-              <strong className="font-semibold text-teal-800">Sample data active</strong>
+              <strong className="font-semibold text-teal-800">Using sample data</strong>
               <span className="mx-2 text-slate-300">·</span>
               <span>
-                Previewing 6 weeks of transactions across all sections. Your real ledger stays untouched.
+                Previewing 6 weeks of sample expenses across all sections. Your real data stays safe.
               </span>
             </>
           ) : (
             <>
-              <strong className="font-semibold text-slate-900">Preview with sample data</strong>
+              <strong className="font-semibold text-slate-900">Try sample data</strong>
               <span className="mx-2 text-slate-300">·</span>
-              <span>Test 6 weeks of realistic activity across charts and reports anytime.</span>
+              <span>Preview 6 weeks of example spending across charts and reports anytime.</span>
             </>
           )}
         </div>
@@ -251,7 +251,7 @@ export function DashboardOverviewTab({
                 />
               </div>
               <div className="text-xs text-slate-300 tabular-nums">
-                Safe pace <AnimatedMoney value={overview.dailySafeSpend} hideBalance={hide} />/day ·{" "}
+                Daily limit <AnimatedMoney value={overview.dailySafeSpend} hideBalance={hide} />/day ·{" "}
                 {overview.daysLeft}d left
               </div>
             </div>
@@ -263,7 +263,7 @@ export function DashboardOverviewTab({
           <div className="h-full p-5 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-slate-500">Monthly expense</span>
-              <span className="text-[11px] text-slate-400 tabular-nums">7d pulse</span>
+              <span className="text-[11px] text-slate-400 tabular-nums">Last 7 days</span>
             </div>
             <div className="flex items-end justify-between gap-3">
               <div className="text-2xl font-bold text-slate-950 tabular-nums tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
@@ -287,11 +287,11 @@ export function DashboardOverviewTab({
                 type="button"
                 onClick={() => setShowPoolEditor((v) => !v)}
                 aria-expanded={showPoolEditor}
-                aria-label="Adjust allowance and extra income"
+                aria-label="Edit monthly budget and extra income"
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-900 whitespace-nowrap"
               >
                 <SlidersHorizontal size={11} />
-                Edit pool
+                Edit budget
               </button>
             </div>
             <div className="text-2xl font-bold text-teal-700 tabular-nums tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
@@ -310,23 +310,23 @@ export function DashboardOverviewTab({
                   suffix="%"
                   className="font-semibold text-slate-700 tabular-nums mr-1"
                 />
-                vs allowance + extra income
+                of total income
               </div>
             </div>
           </div>
         </FinHoverPeek>
 
-        {/* Cell 4: Financial IQ + 5-Pillar Micro Bar Signature */}
-        <FinHoverPeek targetId="kpi-iq" targetTitle="Financial IQ" className="h-full">
+        {/* Cell 4: Money Score + 5-Part Micro Bar Signature */}
+        <FinHoverPeek targetId="kpi-iq" targetTitle="Money Score" className="h-full">
           <button
             type="button"
             onClick={onOpenIQ}
             className="h-full w-full p-5 flex flex-col justify-between gap-3 text-left hover:bg-slate-50/80 transition-colors rounded-b-2xl sm:rounded-bl-none sm:rounded-br-2xl lg:rounded-r-2xl"
           >
             <div className="flex items-center justify-between gap-2 w-full">
-              <span className="text-xs font-medium text-slate-500">Financial IQ</span>
+              <span className="text-xs font-medium text-slate-500">Money Score</span>
               <span className="text-xs font-semibold text-teal-700 inline-flex items-center gap-1 whitespace-nowrap">
-                Breakdown <ArrowRight size={11} />
+                See details <ArrowRight size={11} />
               </span>
             </div>
             <div className="flex items-end justify-between gap-3 w-full">
@@ -339,7 +339,7 @@ export function DashboardOverviewTab({
               <PillarMiniSignature values={iqPillarValues} />
             </div>
             <div className="text-xs text-slate-500">
-              {iq.riskLevel} risk · 5-pillar score
+              {iq.riskLevel} risk · 5-part score
             </div>
           </button>
         </FinHoverPeek>
@@ -348,11 +348,11 @@ export function DashboardOverviewTab({
       {/* Inline Allowance, Extra Income & Reset Day Controls */}
       {showPoolEditor && (
         <section
-          aria-label="Allowance and extra income controls"
+          aria-label="Budget and extra income controls"
           className="rounded-2xl border border-slate-200 bg-white p-5 grid grid-cols-1 sm:grid-cols-3 gap-4"
         >
           <label className="block space-y-1">
-            <span className="text-xs font-medium text-slate-600">Monthly allowance / stipend (₹)</span>
+            <span className="text-xs font-medium text-slate-600">Monthly budget (₹)</span>
             <input
               type="number"
               min={1000}
@@ -380,7 +380,7 @@ export function DashboardOverviewTab({
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs font-medium text-slate-600">Allowance reset day</span>
+            <span className="text-xs font-medium text-slate-600">Monthly reset date</span>
             <select
               value={state.profile.resetDay}
               onChange={(e) => onUpdateAllowance({ resetDay: Number(e.target.value) })}
@@ -396,19 +396,19 @@ export function DashboardOverviewTab({
         </section>
       )}
 
-      {/* Band 2: Cashflow & Budget Health Ceiling (Purposeful 8/4 Split) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch" aria-label="Cashflow and budget health">
+      {/* Band 2: Spending vs. Savings & Your Budget (Purposeful 8/4 Split) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch" aria-label="Monthly spending and budget">
         <FinHoverPeek
           targetId="chart-cashflow"
-          targetTitle="Monthly spend vs. savings"
+          targetTitle="Spending vs. savings"
           className="lg:col-span-8 h-full"
         >
           <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p className="text-xs font-medium text-slate-500">Cashflow trend</p>
+                <p className="text-xs font-medium text-slate-500">Monthly summary</p>
                 <h2 className="text-lg font-semibold text-slate-950 tracking-tight">
-                  Monthly spend vs. savings
+                  Spending vs. savings
                 </h2>
               </div>
               <button
@@ -425,19 +425,19 @@ export function DashboardOverviewTab({
 
         <FinHoverPeek
           targetId="card-budget-health"
-          targetTitle="Budget health ceiling"
+          targetTitle="Your budget"
           className="lg:col-span-4 h-full"
         >
           <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-xs font-medium text-slate-500">Budget health</p>
+                <p className="text-xs font-medium text-slate-500">Your budget</p>
                 <h2 className="text-lg font-semibold text-slate-950 tracking-tight">
-                  Monthly ceiling
+                  Monthly limit
                 </h2>
               </div>
               <span className="text-[11px] font-medium text-slate-500 tabular-nums">
-                {categories.length} caps
+                {categories.length} budgets
               </span>
             </div>
 
@@ -451,7 +451,7 @@ export function DashboardOverviewTab({
 
             <div className="space-y-2 pt-3 border-t border-slate-100">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">7d daily avg vs safe pace</span>
+                <span className="text-slate-500">Daily spend vs. daily limit</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
                   <AnimatedMoney value={avgDailyLast7} hideBalance={hide} durationMs={320} /> /{" "}
                   <AnimatedMoney value={overview.dailySafeSpend} hideBalance={hide} durationMs={320} />
@@ -478,7 +478,7 @@ export function DashboardOverviewTab({
                   onClick={() => onNavigateTab("finances")}
                   className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 whitespace-nowrap"
                 >
-                  Choice check <ArrowRight size={11} />
+                  Before you buy <ArrowRight size={11} />
                 </button>
               </div>
             </div>
@@ -490,14 +490,14 @@ export function DashboardOverviewTab({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch" aria-label="Breakdown and recent activity">
         <FinHoverPeek
           targetId="card-pie-breakdown"
-          targetTitle={pieView === "spend" ? "Category spend pie" : "Wallet mix pie"}
+          targetTitle={pieView === "spend" ? "Spending by category" : "Wallet split"}
           className="lg:col-span-6 h-full"
         >
           <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-medium text-slate-500">
-                  One-glance breakdown
+                  Quick summary
                   {topSlice ? (
                     <>
                       <span className="mx-1.5 text-slate-300">·</span>
@@ -508,7 +508,7 @@ export function DashboardOverviewTab({
                   ) : null}
                 </p>
                 <h2 className="text-lg font-semibold text-slate-950 tracking-tight">
-                  {pieView === "spend" ? "Where your rupees went" : "How your wallet is split"}
+                  {pieView === "spend" ? "Where your money went" : "How your wallet is split"}
                 </h2>
               </div>
               <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
@@ -522,7 +522,7 @@ export function DashboardOverviewTab({
                       : "text-slate-600 hover:text-slate-950"
                   }`}
                 >
-                  Category spend
+                  By category
                 </button>
                 <button
                   type="button"
@@ -534,7 +534,7 @@ export function DashboardOverviewTab({
                       : "text-slate-600 hover:text-slate-950"
                   }`}
                 >
-                  Wallet mix
+                  Wallet split
                 </button>
               </div>
             </div>
@@ -545,18 +545,18 @@ export function DashboardOverviewTab({
               totalLabel={pieView === "spend" ? "Monthly spend" : "Total wallet"}
               emptyMessage={
                 pieView === "spend"
-                  ? "Log an expense this month to populate your spending pie chart."
-                  : "Add funds in Wallet to view your allocation pie chart."
+                  ? "Add an expense this month to see your spending chart."
+                  : "Add money in Wallet to see how it is split."
               }
               hideBalance={hide}
             />
           </article>
         </FinHoverPeek>
 
-        {/* Scroll-Focus Recent Activity Ledger: scrolling highlights ONLY the item in front of you */}
+        {/* Scroll-Focus Recent Expenses List */}
         <FinHoverPeek
           targetId="card-recent-activity"
-          targetTitle="Recent activity ledger"
+          targetTitle="Recent expenses"
           className="lg:col-span-6 h-full"
         >
           <section
@@ -566,12 +566,12 @@ export function DashboardOverviewTab({
             <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 id="recent-activity-heading" className="text-base font-semibold text-slate-950">
-                  Recent activity
+                  Recent expenses
                 </h2>
                 <p className="text-xs text-slate-500 tabular-nums">
-                  {state.expenses.length} {state.expenses.length === 1 ? "entry" : "entries"}
-                  {avgTxnAmount > 0 ? ` · Avg ${formatMoneyDisplay(avgTxnAmount, hide)}/txn` : ""}
-                  {state.expenses.length > 1 ? ` · Focus ${focusedIdx + 1}/${state.expenses.length}` : ""}
+                  {state.expenses.length} {state.expenses.length === 1 ? "item" : "items"}
+                  {avgTxnAmount > 0 ? ` · Avg ${formatMoneyDisplay(avgTxnAmount, hide)} each` : ""}
+                  {state.expenses.length > 1 ? ` · Showing ${focusedIdx + 1}/${state.expenses.length}` : ""}
                 </p>
               </div>
 
@@ -582,7 +582,7 @@ export function DashboardOverviewTab({
                       type="button"
                       onClick={() => focusActivityAt(focusedIdx - 1)}
                       disabled={focusedIdx <= 0}
-                      aria-label="Scroll to previous transaction"
+                      aria-label="Scroll to previous expense"
                       className="p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-slate-950 disabled:opacity-35"
                     >
                       <ChevronUp size={13} />
@@ -591,7 +591,7 @@ export function DashboardOverviewTab({
                       type="button"
                       onClick={() => focusActivityAt(focusedIdx + 1)}
                       disabled={focusedIdx >= state.expenses.length - 1}
-                      aria-label="Scroll to next transaction"
+                      aria-label="Scroll to next expense"
                       className="p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-slate-950 disabled:opacity-35"
                     >
                       <ChevronDown size={13} />
@@ -611,14 +611,14 @@ export function DashboardOverviewTab({
             {state.expenses.length === 0 ? (
               <div className="flex-1 p-10 flex flex-col items-center justify-center text-center space-y-3">
                 <p className="text-sm text-slate-600">
-                  No expenses logged yet. Add your first expense to start tracking.
+                  No expenses added yet. Add your first expense to start tracking.
                 </p>
                 <button
                   type="button"
                   onClick={onOpenAddExpense}
                   className="px-4 py-2 rounded-xl bg-slate-950 text-white text-xs font-semibold"
                 >
-                  Log first expense
+                  Add first expense
                 </button>
               </div>
             ) : (
@@ -740,13 +740,13 @@ export function DashboardOverviewTab({
 
                 {/* Clean Scroll Footer Hint */}
                 <div className="px-6 py-2.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Scroll list to highlight the transaction in front of you</span>
+                  <span>Scroll to highlight an item</span>
                   <button
                     type="button"
                     onClick={() => onNavigateTab("analytics")}
                     className="font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 whitespace-nowrap"
                   >
-                    Inspect full trends <ArrowRight size={11} />
+                    See full report <ArrowRight size={11} />
                   </button>
                 </div>
               </div>

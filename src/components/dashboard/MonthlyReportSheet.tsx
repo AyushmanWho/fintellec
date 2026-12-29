@@ -133,7 +133,7 @@ export function MonthlyReportSheet({
 
           <div className="relative flex items-center justify-between gap-4 text-[11px] font-bold tracking-[0.12em] uppercase">
             <span className="text-[#14e2a8]">FINTELLEC</span>
-            <span className="text-slate-300">FINANCIAL INTELLIGENCE</span>
+            <span className="text-slate-300">MONEY SUMMARY</span>
           </div>
 
           <h2 className="relative mt-6 text-3xl sm:text-[38px] font-extrabold leading-[1.08] tracking-tight text-white">
@@ -154,7 +154,7 @@ export function MonthlyReportSheet({
               </div>
             </div>
             <div className="font-mono text-[11px] text-slate-400 tabular-nums">
-              Source timestamp: {exec.generatedDateLabel} · {exec.generatedTimeLabel}
+              Created on: {exec.generatedDateLabel} · {exec.generatedTimeLabel}
             </div>
           </div>
         </header>
@@ -343,7 +343,7 @@ export function MonthlyReportSheet({
 
             {exec.categorySlices.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-500">
-                No expenses recorded for this report scope yet.
+                No expenses added for this period yet.
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -443,7 +443,7 @@ export function MonthlyReportSheet({
           <aside className="lg:col-span-6 rounded-2xl bg-[#e9f8f4] border border-[#bce8dd] p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2.5">
               <h3 className="text-xs font-extrabold tracking-[0.08em] uppercase text-teal-800">
-                AI FINANCIAL INSIGHT
+                SMART MONEY SUMMARY
               </h3>
               {reportError && <p className="text-xs text-red-600">{reportError}</p>}
               <p className="text-[13px] text-slate-800 leading-relaxed">{exec.insightText}</p>
@@ -469,7 +469,7 @@ export function MonthlyReportSheet({
         <section className="mx-4 sm:mx-10 mt-6 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-extrabold tracking-[0.08em] uppercase text-slate-950">
-              BUDGET UTILIZATION
+              BUDGET USED
             </span>
             <span className="font-mono text-slate-600 tabular-nums">
               {exec.budgetUtilizationText}
@@ -488,11 +488,10 @@ export function MonthlyReportSheet({
           <div className="space-y-0.5">
             <div>
               <strong className="text-slate-800 font-semibold">FINTELLEC</strong> · Smarter
-              financial decisions
+              money decisions
             </div>
             <div>
-              Figures and insights are based on your live ledger. Zero-spend months reflect recorded
-              values.
+              Numbers are calculated directly from your saved expenses and budgets.
             </div>
           </div>
           <div className="font-mono text-slate-600 tabular-nums">1 / 1</div>

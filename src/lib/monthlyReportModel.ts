@@ -201,8 +201,8 @@ export function buildExecutiveMonthlyReportModel(params: {
   const topSlice = categorySlices[0];
   const defaultInsight =
     topSlice && totalSpent > 0
-      ? `${topSlice.name} is your largest expense. It accounts for ${topSlice.pct.toFixed(1)}% of recorded spending (${formatINR(topSlice.amount)} of ${formatINR(totalSpent)}).`
-      : "No recorded expenses match this scope yet. Add a transaction to generate category share insights.";
+      ? `${topSlice.name} is your biggest expense at ${topSlice.pct.toFixed(1)}% of total spending (${formatINR(topSlice.amount)} of ${formatINR(totalSpent)}).`
+      : "No recorded expenses match this filter yet. Add an expense to see where your money goes.";
 
   const insightText =
     params.aiInsightOverride && params.aiInsightOverride.trim().length > 0
@@ -210,8 +210,8 @@ export function buildExecutiveMonthlyReportModel(params: {
       : defaultInsight;
 
   const patternText = peakWeekday
-    ? `${peakWeekday.day} is your highest-spend day in this report at ${formatINR(peakWeekday.amount)}. Review weekday transactions to keep monthly pacing steady.`
-    : "Weekday spending patterns appear automatically once daily expenses are logged.";
+    ? `${peakWeekday.day} is your highest-spending day in this report at ${formatINR(peakWeekday.amount)}. Watch your weekday spends to stay on budget.`
+    : "Your busiest spending days will show up here once you add daily expenses.";
 
   const { dateLabel, timeLabel } = formatReportTimestamp(now);
 

@@ -107,9 +107,9 @@ export function AddExpenseModal({
       <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-slate-500">Ledger entry</p>
+            <p className="text-xs font-medium text-slate-500">New entry</p>
             <h2 id="add-expense-modal-title" className="text-xl font-semibold text-slate-950 tracking-tight">
-              {entryTab === "expense" ? "Log an expense" : "Add extra income"}
+              {entryTab === "expense" ? "Add an expense" : "Add extra income"}
             </h2>
           </div>
           <button
@@ -215,7 +215,7 @@ export function AddExpenseModal({
           {entryTab === "expense" && (
             <>
               <div className="space-y-1.5">
-                <span className="text-xs font-medium text-slate-700">Payment mode</span>
+                <span className="text-xs font-medium text-slate-700">Paid with</span>
                 <div className="flex flex-wrap gap-1.5">
                   {PAYMENT_MODES.map((mode) => (
                     <button
@@ -251,7 +251,7 @@ export function AddExpenseModal({
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Optional context"
+                    placeholder="Optional note"
                     className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
                   />
                 </label>
@@ -331,7 +331,7 @@ export function AddBudgetModal({
       <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-slate-500">Manual budget</p>
+            <p className="text-xs font-medium text-slate-500">Set budget</p>
             <h2 id="add-budget-title" className="text-xl font-semibold text-slate-950">
               Add category budget
             </h2>
@@ -451,11 +451,11 @@ export function FinancialIQModal({
   if (!open) return null;
 
   const pillars = [
-    { label: "Spending discipline", value: iq.pillars.spendingDiscipline },
-    { label: "Savings consistency", value: iq.pillars.savingsConsistency },
-    { label: "Budget health", value: iq.pillars.budgetHealth },
-    { label: "Spending stability", value: iq.pillars.spendingStability },
-    { label: "Goal momentum", value: iq.pillars.goalMomentum },
+    { label: "Spending control", value: iq.pillars.spendingDiscipline },
+    { label: "Regular saving", value: iq.pillars.savingsConsistency },
+    { label: "Budget control", value: iq.pillars.budgetHealth },
+    { label: "Steady spending", value: iq.pillars.spendingStability },
+    { label: "Goal progress", value: iq.pillars.goalMomentum },
   ];
 
   const activeSuggestions = aiTips && aiTips.length > 0 ? aiTips : iq.suggestions;
@@ -470,15 +470,15 @@ export function FinancialIQModal({
       <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-teal-700">Financial intelligence</p>
+            <p className="text-xs font-medium text-teal-700">Money summary</p>
             <h2 id="iq-modal-title" className="text-2xl font-semibold text-slate-950 tracking-tight">
-              Financial IQ Breakdown
+              Your Money Score
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Financial IQ modal"
+            aria-label="Close Money Score details"
             className="h-9 w-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100"
           >
             <X size={16} />
@@ -494,11 +494,11 @@ export function FinancialIQModal({
               <span className="font-mono text-base text-slate-400">/ 100</span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Composite of discipline, savings, budget health, stability, and goal momentum.
+              Based on your spending, savings, budgets, and goals.
             </p>
           </div>
           <div className="text-right shrink-0">
-            <div className="text-xs text-slate-500">Risk level</div>
+            <div className="text-xs text-slate-500">Status</div>
             <div
               className={`text-sm font-semibold ${
                 iq.riskLevel === "Low"
@@ -602,7 +602,7 @@ export function QuickSearchModal({
             autoFocus
             value={queryText}
             onChange={(e) => setQueryText(e.target.value)}
-            placeholder="Search expenses, category budgets, goals, or wallet movements..."
+            placeholder="Search expenses, budgets, goals, or transfers..."
             aria-label="Search expenses, budgets, goals, and wallet"
             className="w-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
@@ -651,6 +651,74 @@ export function QuickSearchModal({
   );
 }
 
+export function PinCodeInput({
+  id,
+  label,
+  value,
+  onChange,
+  autoFocus = false,
+  inputRef,
+  ariaLabel,
+}: {
+  id?: string;
+  label?: string;
+  value: string;
+  onChange: (next: string) => void;
+  autoFocus?: boolean;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
+  ariaLabel?: string;
+}) {
+  const localRef = useRef<HTMLInputElement>(null);
+  const resolvedRef = inputRef ?? localRef;
+
+  return (
+    <label htmlFor={id} className="block text-left">
+      {label && (
+        <span className="block text-[13px] font-medium leading-5 text-[#1E293B] mb-2">
+          {label}
+        </span>
+      )}
+      <div
+        onClick={() => resolvedRef.current?.focus()}
+        className="relative flex items-center justify-center h-[58px] w-full rounded-[14px] border border-[#DDE3EA] bg-white transition-all cursor-text focus-within:border-[1.5px] focus-within:border-[#0B1115] focus-within:shadow-[0_0_0_3px_rgba(15,23,42,0.08)]"
+      >
+        <input
+          id={id}
+          ref={resolvedRef}
+          type="password"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={4}
+          autoFocus={autoFocus}
+          value={value}
+          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          placeholder="••••"
+          aria-label={ariaLabel ?? label ?? "4-digit PIN"}
+          className="pin-input-native absolute inset-0 h-full w-full opacity-0 cursor-text z-10"
+        />
+        <div className="flex items-center justify-center gap-[18px] pointer-events-none" aria-hidden="true">
+          {[0, 1, 2, 3].map((idx) => {
+            const hasInput = value.length > 0;
+            const isFilled = idx < value.length;
+            return (
+              <span
+                key={idx}
+                className={
+                  !hasInput
+                    ? "h-[7px] w-[7px] rounded-full bg-[#6B7280]/75 transition-all duration-150"
+                    : isFilled
+                      ? "h-[9px] w-[9px] rounded-full bg-[#0B1115] scale-100 transition-all duration-150"
+                      : "h-[7px] w-[7px] rounded-full bg-slate-300 transition-all duration-150"
+                }
+              />
+            );
+          })}
+        </div>
+      </div>
+    </label>
+  );
+}
+
 export function WalletPinModal({
   open,
   mode,
@@ -665,6 +733,7 @@ export function WalletPinModal({
   const [pin, setPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [error, setError] = useState("");
+  const confirmRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -673,6 +742,15 @@ export function WalletPinModal({
       setError("");
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -694,74 +772,74 @@ export function WalletPinModal({
     onClose();
   };
 
+  const needsConfirm = mode === "setup" || mode === "change";
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pin-modal-title"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5">
+      <div className="w-full max-w-[424px] rounded-[24px] bg-white border border-slate-200/80 shadow-[0_28px_70px_-20px_rgba(15,23,42,0.35)] p-7 space-y-6">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-slate-950 text-white flex items-center justify-center">
-              <Lock size={15} />
+          <div className="flex items-center gap-3.5">
+            <div className="h-11 w-11 shrink-0 rounded-[13px] bg-[#0B1115] text-white flex items-center justify-center">
+              <Lock size={18} strokeWidth={1.75} />
             </div>
             <div>
-              <h2 id="pin-modal-title" className="text-base font-semibold text-slate-950">
+              <h2
+                id="pin-modal-title"
+                className="text-[17px] leading-snug font-semibold tracking-tight text-[#0B1115]"
+              >
                 {mode === "unlock"
                   ? "Unlock with Wallet PIN"
                   : mode === "change"
                     ? "Change 4-digit Wallet PIN"
                     : "Set up 4-digit Wallet PIN"}
               </h2>
-              <p className="text-xs text-slate-500">Auto-relocks after 5 minutes.</p>
+              <p className="text-[13px] leading-snug text-slate-500 mt-0.5">
+                Auto-relocks after 5 minutes.
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close PIN modal"
-            className="h-8 w-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"
+            className="h-9 w-9 shrink-0 rounded-[10px] border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-colors"
           >
-            <X size={15} />
+            <X size={15} strokeWidth={1.8} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block space-y-1">
-            <span className="text-xs font-medium text-slate-700">4-digit PIN</span>
-            <input
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              autoFocus
-              value={pin}
-              onChange={(e) => {
-                setPin(e.target.value.replace(/\D/g, "").slice(0, 4));
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <PinCodeInput
+            id="wallet-pin-input"
+            label="4-digit PIN"
+            value={pin}
+            autoFocus
+            onChange={(next) => {
+              const prevLen = pin.length;
+              setPin(next);
+              setError("");
+              if (needsConfirm && prevLen < 4 && next.length === 4) {
+                confirmRef.current?.focus();
+              }
+            }}
+          />
+
+          {needsConfirm && (
+            <PinCodeInput
+              id="wallet-pin-confirm-input"
+              label="Confirm 4-digit PIN"
+              value={confirmPin}
+              inputRef={confirmRef}
+              onChange={(next) => {
+                setConfirmPin(next);
                 setError("");
               }}
-              placeholder="••••"
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-center font-mono text-xl tracking-[0.5em] text-slate-950 focus:border-slate-950 focus:outline-none"
             />
-          </label>
-
-          {(mode === "setup" || mode === "change") && (
-            <label className="block space-y-1">
-              <span className="text-xs font-medium text-slate-700">Confirm 4-digit PIN</span>
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={4}
-                value={confirmPin}
-                onChange={(e) => {
-                  setConfirmPin(e.target.value.replace(/\D/g, "").slice(0, 4));
-                  setError("");
-                }}
-                placeholder="••••"
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-center font-mono text-xl tracking-[0.5em] text-slate-950 focus:border-slate-950 focus:outline-none"
-              />
-            </label>
           )}
 
           {error && (
@@ -772,7 +850,7 @@ export function WalletPinModal({
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800"
+            className="w-full h-[48px] rounded-[12px] bg-[#0B1115] text-white text-[14.5px] font-semibold tracking-tight hover:bg-[#172026] active:scale-[0.99] transition-all"
           >
             {mode === "unlock" ? "Unlock wallet" : "Save Wallet PIN"}
           </button>
@@ -1031,7 +1109,7 @@ export function AskFintellecDrawer({
                   data-testid="fin-sheet-context-pill"
                   className="font-mono text-[11.5px] text-[#889490] truncate mt-0.5"
                 >
-                  <span className="hidden sm:inline">Linked: </span>Live Ledger · {idleSummary} idle
+                  My Account · {idleSummary} available
                 </p>
               </div>
             </div>
@@ -1088,7 +1166,7 @@ export function AskFintellecDrawer({
                       <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#7a8782]">
                         Smart Actions
                       </span>
-                      <span className="text-xs text-[#7a8782]">Live ledger synced</span>
+                      <span className="text-xs text-[#7a8782]">Synced with your data</span>
                     </div>
 
                     <div
@@ -1205,7 +1283,7 @@ export function AskFintellecDrawer({
                 {loading && (
                   <div className="inline-flex items-center gap-2.5 text-xs text-[#14e2a8] font-medium">
                     <FinOrb size={20} variant="emerald" mode="thinking" speaking />
-                    <span>FIN is analysing your live ledger…</span>
+                    <span>FIN is checking your numbers…</span>
                   </div>
                 )}
 
@@ -1233,8 +1311,8 @@ export function AskFintellecDrawer({
                       setDraft(e.target.value);
                       setTypingImpulse((n) => n + 1);
                     }}
-                    placeholder="Ask FIN about cashflow, IQ, or caps..."
-                    aria-label="Ask FIN about cashflow, IQ, or caps"
+                    placeholder="Ask FIN about budgets, savings, or spending..."
+                    aria-label="Ask FIN about budgets, savings, or spending"
                     className="min-w-0 flex-1 appearance-none border-0 bg-transparent text-sm text-white placeholder:text-[#7a8489] outline-none focus:outline-none focus-visible:outline-none focus:ring-0"
                   />
                   <span className="hidden sm:inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.04] font-mono text-[11px] text-slate-400 shrink-0">

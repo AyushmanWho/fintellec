@@ -462,7 +462,7 @@ export function buildMonthlyReportHtml(params: {
       <div class="hero-circle-2"></div>
       <div class="hero-top">
         <span class="brand">FINTELLEC</span>
-        <span class="sub-brand">FINANCIAL INTELLIGENCE</span>
+        <span class="sub-brand">MONEY SUMMARY</span>
       </div>
       <h1>Monthly Expense<br />Report</h1>
       <div class="hero-scope">${escapeHtml(exec.scopeLabel)} · ${escapeHtml(exec.periodLabel)}</div>
@@ -471,7 +471,7 @@ export function buildMonthlyReportHtml(params: {
           <div class="meta-kicker">Prepared for</div>
           <div class="meta-name">${escapeHtml(exec.preparedFor)}</div>
         </div>
-        <div class="meta-ts">Source timestamp: ${escapeHtml(exec.generatedDateLabel)} · ${escapeHtml(exec.generatedTimeLabel)}</div>
+        <div class="meta-ts">Created on: ${escapeHtml(exec.generatedDateLabel)} · ${escapeHtml(exec.generatedTimeLabel)}</div>
       </div>
     </header>
 
@@ -525,7 +525,7 @@ export function buildMonthlyReportHtml(params: {
 
         <aside class="insight-card">
           <div>
-            <h2 class="insight-kicker">AI FINANCIAL INSIGHT</h2>
+            <h2 class="insight-kicker">SMART MONEY SUMMARY</h2>
             <p class="insight-body">${escapeHtml(exec.insightText)}</p>
           </div>
           <hr class="insight-divider" />
@@ -538,7 +538,7 @@ export function buildMonthlyReportHtml(params: {
 
       <section class="util-wrap">
         <div class="util-head">
-          <strong class="section-title">BUDGET UTILIZATION</strong>
+          <strong class="section-title">BUDGET USED</strong>
           <span class="section-total">${escapeHtml(exec.budgetUtilizationText)}</span>
         </div>
         <div class="util-track">
@@ -550,7 +550,7 @@ export function buildMonthlyReportHtml(params: {
         <h2 class="section-title">Monthly Category Comparison</h2>
         <table>
           <thead>
-            <tr><th>Category</th><th class="num">Spent</th><th class="num">Cap</th><th class="num">Left</th><th class="num">Usage</th></tr>
+            <tr><th>Category</th><th class="num">Spent</th><th class="num">Limit</th><th class="num">Left</th><th class="num">Usage</th></tr>
           </thead>
           <tbody>${categoryComparisonRowsHtml}</tbody>
         </table>
@@ -559,8 +559,8 @@ export function buildMonthlyReportHtml(params: {
 
       <footer class="footer">
         <div>
-          <div><strong>FINTELLEC</strong> · Smarter financial decisions</div>
-          <div>Figures and insights are based on your live ledger. Zero-spend months reflect recorded values.</div>
+          <div><strong>FINTELLEC</strong> · Smarter money decisions</div>
+          <div>Numbers are calculated directly from your saved expenses and budgets.</div>
         </div>
         <div>1 / 1</div>
       </footer>

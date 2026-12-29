@@ -163,13 +163,13 @@ export function validateAuthSubmission(params: {
   }
 
   if (params.name.trim().length < 2) {
-    return "Enter your name (at least 2 characters) to personalise your monthly map.";
+    return "Enter your name (at least 2 characters) to set up your monthly budget.";
   }
   if (params.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(params.email.trim())) {
-    return "Enter a valid email address or leave it blank for instant local mode.";
+    return "Enter a valid email address or leave it blank to continue locally.";
   }
   if (!Number.isFinite(params.monthlyPool) || params.monthlyPool < 1000) {
-    return "Set a monthly allowance or stipend of at least ₹1,000.";
+    return "Set a monthly budget or income of at least ₹1,000.";
   }
   return null;
 }
